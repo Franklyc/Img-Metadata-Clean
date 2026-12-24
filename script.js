@@ -45,7 +45,7 @@ function facts(item) {
   for (const key in LABEL) {
     const all = said(item, key);
     if (!all.length) continue;
-    const text = (key === 'place' && item.city ? item.city + '附近\n' : '') + all.join(key === 'other' ? '，' : '\n');
+    const text = all.join(key === 'other' ? '，' : '\n');
     dl.append(el('div', '', el('dt', '', LABEL[key]), el('dd', '', text.length > 600 ? text.slice(0, 600) + '…' : text)));
   }
   return dl;
@@ -83,7 +83,6 @@ function prints() {
     s.setProperty('--x', x + 'px'); s.setProperty('--a', a + 'deg'); s.setProperty('--s', k); s.zIndex = 3 - n;
     if (item.print.parentNode !== box) box.append(item.print);
   });
-  if (top[0]) $('glow').replaceChildren(top[0].glow ??= picture(top[0].url));
   document.body.classList.toggle('has', !!top.length);
 }
 function draw() {
