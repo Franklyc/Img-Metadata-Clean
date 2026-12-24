@@ -27,7 +27,7 @@ const Globe = (() => {
       return [c * Math.sin(l), -(c0 * s - s0 * c * k), s0 * s + c0 * c * k];
     };
     let ground = '', lines = '';
-    const inside = ring => { const x = lon0 > 0 ? lon0 - 180 : lon0 + 180, y = -lat0; let odd = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[i], [c, d] = ring[j]; if (b > y !== d > y && x < (c - a) * (y - b) / (d - b) + a) odd = !odd; } return odd; };
+    const y = -lat0, inside = ring => [-540, -180, 180, 540].some(k => { let odd = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[i], [c, d] = ring[j]; if (b > y !== d > y && lon0 + k < (c - a) * (y - b) / (d - b) + a) odd = !odd; } return odd; });
     for (const ring of land) {
       const p = ring.map(at);
       if (p.every(q => q[2] < 0) && !inside(ring)) continue;

@@ -14,7 +14,7 @@ const map = () => svg('<defs><pattern id="sea" width="4" height="3.2" patternUni
 const turn = (g, lat, lon) => { const p = Globe.paths(lat, lon, 190); g.querySelector('.ground').setAttribute('d', p.ground); g.querySelector('.net').setAttribute('d', p.lines); };
 const chars = s => [...s].map(c => el('span', 'ch', c));
 // Latin words stay whole when the line breaks
-const ink = s => s.split(/([A-Za-z0-9.:\-]+)/).filter(Boolean).map(w => /^[A-Za-z0-9]/.test(w) ? el('span', 'word', chars(w)) : chars(w)).flat();
+const ink = (s, keep) => keep && s.includes(keep) ? s.split(keep + '附近').flatMap((part, i) => [...(i ? [el('span', 'word', chars(keep + '附近'))] : []), ...ink(part)]) : s.split(/([A-Za-z0-9.:\-]+)/).filter(Boolean).map(w => /^[A-Za-z0-9]/.test(w) ? el('span', 'word', chars(w)) : chars(w)).flat();
 
 LOOKS.page = {
   empty(choose, words) {
@@ -27,7 +27,7 @@ LOOKS.page = {
       const when = a.time?.split('\n')[0], where = q.city, what = a.device?.split('\n')[0];
       // The facts read as one sentence: when, where, with what
       const s = [when && when.replace(/(\d+)/g, ' $1 ').replace(/ : /, ':').replace(/\s+/g, ' ').trim(), where && `${when ? '在' : ''}${where}附近`, what && `${when || where ? '用 ' : ''}${what}${when || where ? ' ' : ''}拍摄`].filter(Boolean).join('，');
-      const lead = s && el('p', 'lead', ink(s));
+      const lead = s && el('p', 'lead', ink(s, where));
       const dl = el('dl', 'index'), line = (k, v) => dl.append(el('div', v.length > 40 ? 'block' : '', el('dt', '', k), el('i'), el('dd', v.length > 40 ? 'long' : '', v)));
       if (q.at) line(q.label('place'), Globe.dms(q.at[0], '北纬', '南纬').join(' ') + '\n' + Globe.dms(q.at[1], '东经', '西经').join(' '));
       for (const k of q.rest('place', when ? 'time' : '', what ? 'device' : '')) line(q.label(k), a[k]);
