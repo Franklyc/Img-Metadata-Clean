@@ -47,7 +47,7 @@ const Metadata = (() => {
       t && (t < 1 ? `1/${Math.round(1 / t)}s` : `${+t.toFixed(1)}s`), num(0x8827) && `ISO ${num(0x8827)}`
     ].filter(Boolean).join('  ');
     add('shot', shot);
-    add('serial', sub[0xa431]); add('software', main[0x131]); add('author', main[0x13b]); add('rights', main[0x8298]); add('note', main[0x10e]);
+    add('serial', sub[0xa431]); add('software', make === 'Apple' && /^\d/.test(main[0x131]) ? 'iOS ' + main[0x131] : main[0x131]); add('author', main[0x13b]); add('rights', main[0x8298]); add('note', main[0x10e]);
   }
   const block = (out, name, bytes, text) => {
     out.found.add(name);

@@ -5,7 +5,8 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--ground);color:var(--ink);font:400 16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;--side:max(16px,(100vw - 960px)/2)}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--ground);color:var(--ink);font:400 16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+#top,#main,#bar{--side:max(16px,50% - 480px)}
 h1,h2,p,ul,dl,dd{margin:0;padding:0}
 ul{list-style:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -18,13 +19,12 @@ svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-wi
 .button:disabled{cursor:default;background:var(--press);color:var(--soft);box-shadow:none}
 #status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
-#top{display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 calc(var(--side) - 11px) 0 var(--side)}
+#top{display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 max(5px,50% - 491px) 0 var(--side)}
 h1{font-size:17px;font-weight:600}
 #main{flex:1;display:flex;flex-direction:column;padding:4px var(--side) 24px}
 
 /* nothing chosen yet */
-.tray{flex:1;min-height:320px;max-height:620px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:var(--sheet);border:1px solid var(--line);border-radius:16px;color:var(--soft)}
-.tray svg{width:40px;height:40px;stroke-width:1.1}
+.tray{flex:1;min-height:320px;display:grid;place-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:16px;color:var(--soft)}
 .tray .button{display:grid;place-items:center;min-width:176px}
 .drag .tray,.drag .detail,.drag .list{outline:2px solid var(--accent);outline-offset:-1px}
 
@@ -35,17 +35,17 @@ h1{font-size:17px;font-weight:600}
 .name{display:flex;align-items:center;gap:8px;padding:12px 4px 12px 16px}
 .name div{flex:1}
 h2{font-size:16px;font-weight:600;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.name p,.row p{font-size:14px;color:var(--soft);line-height:1.5}
+.name p,.row p{font-size:14px;color:var(--soft);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tell{padding:0 16px}
 .tell div{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--line)}
 dt{color:var(--soft)}
 dd{white-space:pre-line;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
-.clean dd{color:var(--soft)}
 .say{padding:14px 16px;border-top:1px solid var(--line)}
 .done{display:flex;align-items:center;gap:6px;color:var(--accent)!important;font-weight:500}
 .done svg{width:18px;height:18px;stroke-width:2}
+.gone{margin-top:4px;color:var(--soft)}
 .bad{color:var(--bad)!important}
-.fresh dd,.fresh .done{animation:in .3s both}
+.fresh{animation:in .3s both}
 @keyframes in{from{opacity:0}}
 
 /* several */
@@ -59,7 +59,6 @@ dd{white-space:pre-line;overflow-wrap:anywhere;font-variant-numeric:tabular-nums
 .open b{display:block;font-weight:500;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .open img,.open i{flex:none;width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--press)}
 .list .tell{padding-left:80px}
-.list .say{display:none}
 
 #bar{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px var(--side) calc(12px + env(safe-area-inset-bottom,0px));background:var(--ground);border-top:1px solid var(--line)}
 #go{flex:1}
@@ -69,15 +68,18 @@ dd{white-space:pre-line;overflow-wrap:anywhere;font-variant-numeric:tabular-nums
 @media(hover:hover){.icon:hover,.open:hover{background:var(--press)}.button:hover:not(:disabled){filter:brightness(.96)}.head button:hover{color:var(--ink)}}
 @media(max-width:480px){#bar.save{flex-wrap:wrap}#bar.save #zip{width:100%;min-height:32px}}
 @media(min-width:800px){
-  #main{padding-top:12px}
+  #main{flex:none;padding:12px var(--side) 8px}
+  .tray{height:min(560px,calc(100dvh - 120px))}
+  #bar{border:0}
+  #main:has(.split)+#bar{border-top:1px solid var(--line)}
   .detail{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch}
   .photo{padding:16px;min-height:420px}
   .photo img{max-height:62svh;border-radius:4px}
   .facts{padding:8px 8px 16px}
   .split{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
-  .split .detail{display:block;position:sticky;top:12px}
+  .split .detail{display:block}
   .split .photo{min-height:0}
-  .split .photo img{max-height:38svh}
+  .split .photo img{max-height:32svh}
   .on .open{background:var(--press)}
   #zip{margin-right:6px}
   #bar{justify-content:flex-end}
