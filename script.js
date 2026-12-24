@@ -66,6 +66,7 @@ function row(item) {
   const open = button('open', '', '', () => { picked = !wide.matches && picked === item ? null : item; draw(); });
   open.setAttribute('aria-expanded', picked === item);
   open.append(item.dead ? el('i') : item.thumb, el('span', '', el('b', '', item.file.name), verdict(item)));
+  if (!wide.matches && item.state === 'ready') open.insertAdjacentHTML('beforeend', icon('M8 10l4 4 4-4'));
   const li = el('li', picked === item ? 'on' : '', el('div', 'row', open, remover(item)));
   if (!wide.matches && picked === item && item.state === 'ready') li.append(facts(item));
   return li;
