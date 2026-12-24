@@ -1,8 +1,11 @@
-/* Reads what an image file carries, and cuts it out of a JPEG without touching the picture. */
+/* Reads what an image file carries, and cuts it out of JPEG, PNG and WebP files without touching the picture. */
 const Metadata = (() => {
   const latin = (b, a, z) => { let s = ''; for (let i = a; i < z && i < b.length; i++) s += String.fromCharCode(b[i]); return s; };
   const utf8 = (b, a, z) => new TextDecoder().decode(b.subarray(a, z));
   const clean = s => s.replace(/\0+$/g, '').trim();
+
+  const day = s => { const m = /^(\d{4})\D(\d+)\D(\d+)\D+(\d+):(\d+)/.exec(s || ''); return m ? `${m[1]}年${+m[2]}月${+m[3]}日 ${m[4].padStart(2, 0)}:${m[5]}` : s; };
+  const textKeys = { parameters: 'made', prompt: 'made', workflow: 'made', software: 'software', author: 'author', copyright: 'rights', comment: 'note', description: 'note', title: 'note', 'creation time': 'time' };
 
   function exif(b, at, end, out) {
     const v = new DataView(b.buffer, b.byteOffset + at, end - at);
@@ -27,30 +30,30 @@ const Metadata = (() => {
       return tags;
     };
     const main = ifd(u32(4)), sub = ifd(main[0x8769]), gps = ifd(main[0x8825]);
-    out.found.add('EXIF');
     out.orientation = main[0x112] || 1;
+    // Which way up is not private, and the picture needs it
+    if (Object.keys(main).some(k => k !== '274')) out.found.add('EXIF');
     const deg = a => Array.isArray(a) ? a[0] + a[1] / 60 + a[2] / 3600 : NaN;
     const lat = deg(gps[2]), lon = deg(gps[4]);
-    if (isFinite(lat) && isFinite(lon) && (lat || lon)) out.lines.push([0, `${lat.toFixed(5)}°${gps[1] || 'N'} ${lon.toFixed(5)}°${gps[3] || 'E'}`]);
-    const add = (rank, s) => { if (s && typeof s === 'string') out.lines.push([rank, s]); };
-    add(1, sub[0x9003] || main[0x132]);
+    if (isFinite(lat) && isFinite(lon) && (lat || lon)) out.facts.push(['place', `${gps[1] === 'S' ? '南纬' : '北纬'} ${lat.toFixed(5)}°，${gps[3] === 'W' ? '西经' : '东经'} ${lon.toFixed(5)}°`]);
+    const add = (key, s) => { if (s && typeof s === 'string') out.facts.push([key, s]); };
+    add('time', day(sub[0x9003] || main[0x132]));
     const make = main[0x10f] || '', model = main[0x110] || '';
-    add(2, model.startsWith(make) ? model : `${make} ${model}`.trim());
-    add(3, sub[0xa434]);
+    add('device', model.startsWith(make) ? model : `${make} ${model}`.trim());
+    add('lens', sub[0xa434]);
     const num = tag => { const x = +[].concat(sub[tag])[0]; return isFinite(x) && x > 0 ? x : 0; };
     const t = num(0x829a), shot = [
       num(0x920a) && `${+num(0x920a).toFixed(1)}mm`, num(0x829d) && `f/${+num(0x829d).toFixed(1)}`,
       t && (t < 1 ? `1/${Math.round(1 / t)}s` : `${+t.toFixed(1)}s`), num(0x8827) && `ISO ${num(0x8827)}`
-    ].filter(Boolean).join(' ');
-    add(4, shot);
-    add(5, main[0x131]); add(6, main[0x13b]); add(6, main[0x8298]); add(7, main[0x10e]);
-    if (sub[0xa431]) add(4, 'S/N ' + sub[0xa431]);
+    ].filter(Boolean).join('  ');
+    add('shot', shot);
+    add('serial', sub[0xa431]); add('software', main[0x131]); add('author', main[0x13b]); add('rights', main[0x8298]); add('note', main[0x10e]);
   }
   const block = (out, name, bytes, text) => {
     out.found.add(name);
-    out.lines.push([8, `${name} ${bytes < 1024 ? bytes + ' B' : (bytes / 1024).toFixed(1) + ' KB'}`]);
+    out.facts.push(['other', `${name} ${bytes < 1024 ? bytes + ' B' : (bytes / 1024).toFixed(1) + ' KB'}`]);
     const by = text && text.match(/<dc:creator>[\s\S]*?<rdf:li[^>]*>([^<]+)/);
-    if (by) out.lines.push([6, by[1]]);
+    if (by) out.facts.push(['author', by[1]]);
   };
 
   // Walks JPEG segments up to the end of the picture. Calls visit(marker, start, end) and returns where it stops.
@@ -72,7 +75,7 @@ const Metadata = (() => {
 
   async function read(file) {
     const b = new Uint8Array(await file.arrayBuffer());
-    const out = { lines: [], found: new Set(), orientation: 1 };
+    const out = { facts: [], found: new Set(), orientation: 1 };
     const tryExif = (a, z) => { try { exif(b, a, z, out); } catch { out.found.add('EXIF'); } };
     try {
       if (b[0] === 0xff && b[1] === 0xd8) {
@@ -81,11 +84,11 @@ const Metadata = (() => {
           if (m === 0xe1 && head.startsWith('Exif\0')) tryExif(a + 10, z);
           else if (m === 0xe1) block(out, 'XMP', z - a, utf8(b, a, z));
           else if (m === 0xed) block(out, 'IPTC', z - a);
-          else if (m === 0xfe) { out.found.add('COM'); out.lines.push([7, clean(utf8(b, a + 4, z))]); }
+          else if (m === 0xfe) { out.found.add('COM'); out.facts.push(['note', clean(utf8(b, a + 4, z))]); }
           else if (m === 0xe2 && !head.startsWith('ICC_PROFILE')) block(out, 'APP2', z - a);
           else if (m >= 0xe3 && m <= 0xef && m !== 0xee) block(out, 'APP' + (m - 0xe0), z - a);
         });
-        if (b.length - stop > 64) block(out, 'EOF+', b.length - stop);
+        if (b.length - stop > 64) block(out, '附加数据', b.length - stop);
       } else if (latin(b, 1, 4) === 'PNG') {
         const v = new DataView(b.buffer);
         for (let p = 8; p + 12 <= b.length;) {
@@ -98,9 +101,9 @@ const Metadata = (() => {
               out.found.add(key);
               let text = type === 'tEXt' ? utf8(b, zero + 1, z) : '';
               if (type === 'iTXt' && !b[zero + 1]) { let q = zero + 3; q = b.indexOf(0, q) + 1; q = b.indexOf(0, q) + 1; text = utf8(b, q, z); }
-              out.lines.push([key === 'parameters' || key === 'prompt' ? 1 : 5, `${key} ${text}`.trim()]);
+              out.facts.push([textKeys[key.toLowerCase()] || 'other', textKeys[key.toLowerCase()] && text ? text : `${key} ${text}`.trim()]);
             }
-          } else if (type === 'tIME') { out.found.add('tIME'); out.lines.push([5, `${v.getUint16(a)}:${[2, 3].map(i => String(b[a + i]).padStart(2, 0)).join(':')} ${[4, 5, 6].map(i => String(b[a + i]).padStart(2, 0)).join(':')}`]); }
+          } else if (type === 'tIME') { out.found.add('tIME'); out.facts.push(['time', day(`${v.getUint16(a)}:${b[a + 2]}:${b[a + 3]} ${b[a + 4]}:${String(b[a + 5]).padStart(2, 0)}`)]); }
           p = z + 4;
         }
       } else if (latin(b, 0, 4) === 'RIFF' && latin(b, 8, 12) === 'WEBP') {
@@ -113,16 +116,19 @@ const Metadata = (() => {
         }
       }
     } catch (e) { out.broken = true; }
-    out.lines = out.lines.sort((x, y) => x[0] - y[0]).map(l => l[1]);
     return out;
   }
 
   // Lossless: keep only the segments that draw the picture (JFIF, colour profile, Adobe transform).
-  async function stripJpeg(file) {
+  // A turned photo gets a new EXIF block that says which way up it is, and nothing else.
+  const upright = o => new Uint8Array([0xff, 0xe1, 0, 34, 0x45, 0x78, 0x69, 0x66, 0, 0, 0x4d, 0x4d, 0, 42, 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, o, 0, 0, 0, 0, 0, 0]);
+  async function stripJpeg(file, orientation = 1) {
     const b = new Uint8Array(await file.arrayBuffer());
     if (b[0] !== 0xff || b[1] !== 0xd8) throw new Error('not a JPEG');
     const parts = [b.subarray(0, 2)];
+    let turn = orientation > 1 && orientation < 9;
     walk(b, (m, a, z) => {
+      if (turn && m !== 0xe0) { parts.push(upright(orientation)); turn = false; }
       const app = m >= 0xe1 && m <= 0xef;
       const icc = m === 0xe2 && latin(b, a + 4, a + 15) === 'ICC_PROFILE';
       if (m !== 0xfe && (!app || icc || m === 0xee)) parts.push(b.subarray(a, z));
@@ -143,6 +149,24 @@ const Metadata = (() => {
     }
     return new Blob(parts, { type: 'image/png' });
   }
-  return { read, stripJpeg, stripPng };
+  // And a WebP without its EXIF and XMP chunks.
+  async function stripWebp(file, orientation = 1) {
+    if (orientation > 1) throw new Error('has to be redrawn');
+    const b = new Uint8Array(await file.arrayBuffer()).slice();
+    if (latin(b, 0, 4) !== 'RIFF' || latin(b, 8, 12) !== 'WEBP') throw new Error('not a WebP');
+    const v = new DataView(b.buffer), head = b.subarray(0, 12), parts = [head];
+    let length = 4;
+    for (let p = 12; p + 8 <= b.length;) {
+      const type = latin(b, p, p + 4), n = v.getUint32(p + 4, true), end = p + 8 + n + (n & 1);
+      if (p + 8 + n > b.length) throw new Error('bad WebP');
+      if (type === 'VP8X') b[p + 8] &= ~0x0c;
+      if (type !== 'EXIF' && type !== 'XMP ') { const part = b.subarray(p, end); parts.push(part); length += part.length; }
+      p = end;
+    }
+    v.setUint32(4, length, true);
+    return new Blob(parts, { type: 'image/webp' });
+  }
+  const strip = { 'image/jpeg': stripJpeg, 'image/png': stripPng, 'image/webp': stripWebp };
+  return { read, strip };
 })();
 if (typeof module !== 'undefined') module.exports = Metadata;

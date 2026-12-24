@@ -1,186 +1,203 @@
 (() => {
 const $ = id => document.getElementById(id);
-const root = document.documentElement, prints = $('prints'), go = $('process-files');
-const CROSS = '<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>';
-let items = [], phase = 'sample', results = [], alertTimer;
+const main = $('main'), go = $('go'), wide = matchMedia('(min-width:800px)'), touch = matchMedia('(pointer:coarse)').matches;
+const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const CROSS = icon('M7 7l10 10M17 7L7 17'), CHECK = icon('M5 12.5l4.5 4.5L19 7.5');
+const PICTURE = icon('M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4.5 17l4.7-4.7a1.5 1.5 0 0 1 2.1 0l7.2 7.2M13.5 14.5l1.7-1.7a1.5 1.5 0 0 1 2.1 0l2.7 2.7M15.5 8.5h.01');
 
-const size = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
-function say(text) {
-  $('alerts').textContent = text;
-  $('alerts').classList.add('on');
-  clearTimeout(alertTimer);
-  alertTimer = setTimeout(() => $('alerts').classList.remove('on'), 3200);
-}
-function light(on, flash) {
-  if (flash && on && !root.classList.contains('lit')) {
-    const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+// Full label, and the short word for the list
+const LABEL = {
+  place: ['拍摄地点', '位置'], time: ['拍摄时间', '时间'], device: ['拍摄设备', '设备'], serial: ['机身序列号', '序列号'], author: ['作者', '作者'],
+  made: ['生成参数', '生成参数'], note: ['描述', '描述'], lens: ['镜头', '镜头'], shot: ['拍摄参数', '拍摄参数'], software: ['软件', '软件'], rights: ['版权', '版权'], other: ['其他数据', '其他数据']
+};
+const TYPE = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', bmp: 'image/bmp', webp: 'image/webp' };
+const EXT = { 'image/png': 'png', 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/bmp': 'bmp' };
+const size = n => n < 1024 ? n + ' B' : n < 1048576 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
+const button = (cls, label, html, act) => { const b = el('button', cls); b.type = 'button'; if (label) b.setAttribute('aria-label', label); b.innerHTML = html; b.onclick = act; return b; };
+
+/* An item is `ready` (carries something), `none` (carries nothing), `clean` or `error`. */
+let items = [], picked = null, busy = 0;
+const inState = s => items.filter(i => i.state === s);
+
+/* ---------- drawing ---------- */
+function facts(item) {
+  const box = el('dl', 'tell' + (item.state === 'clean' ? ' clean' : '') + (item.fresh ? ' fresh' : ''));
+  for (const key in LABEL) {
+    const said = item.info.facts.filter(f => f[0] === key).map(f => f[1]);
+    if (!said.length) continue;
+    const text = [...new Set(said)].join(key === 'other' ? '，' : '\n');
+    box.append(el('div', '', el('dt', '', LABEL[key][0]), el('dd', '', item.state === 'clean' ? '已清除' : text.length > 600 ? text.slice(0, 600) + '…' : text)));
   }
-  root.classList.toggle('lit', on);
-  $('theme-toggle').setAttribute('aria-pressed', on);
-  document.querySelector('meta[name=theme-color]').content = on ? '#ffffff' : '#b9150c';
+  return box;
 }
-$('theme-toggle').onclick = () => light(!root.classList.contains('lit'), true);
+function verdict(item) {
+  const p = el('p');
+  if (item.state === 'clean') { p.className = 'done'; p.innerHTML = CHECK; p.append('已清除'); }
+  else if (item.state === 'none') p.textContent = '没有隐藏信息';
+  else if (item.state === 'error') { p.className = 'bad'; p.textContent = item.why; }
+  else {
+    const has = Object.keys(LABEL).filter(k => item.info.facts.some(f => f[0] === k)).map(k => LABEL[k][1]);
+    p.textContent = has.slice(0, 4).join('、') + (has.length > 4 ? ` 等 ${has.length} 项` : '');
+  }
+  return p;
+}
+const remover = item => button('icon', `移除 ${item.file.name}`, CROSS, () => remove(item));
+function detail(item, alone) {
+  const box = el('div', 'facts'), about = el('div', '', el('h2', '', item.out ? item.out.name : item.file.name));
+  const line = el('p');
+  line.textContent = [
+    item.out ? `${size(item.file.size)} → ${size(item.out.blob.size)}` : size(item.file.size),
+    item.out ? (item.out.kept ? '画质不变' : '重新压缩') : item.photo.naturalWidth && `${item.photo.naturalWidth} × ${item.photo.naturalHeight}`
+  ].filter(Boolean).join('  ·  ');
+  about.append(line);
+  const name = el('div', 'name', about);
+  if (alone) name.append(remover(item));
+  box.append(name);
+  if (item.state !== 'ready') { const v = verdict(item); v.classList.add('say'); box.append(v); if (item.fresh) box.classList.add('fresh'); }
+  if (item.state === 'ready' || item.state === 'clean') box.append(facts(item));
+  return el('article', 'detail', ...(item.dead ? [] : [el('div', 'photo', item.photo)]), box);
+}
+function row(item) {
+  const open = button('open', '', '', () => { picked = !wide.matches && picked === item ? null : item; draw(); });
+  open.setAttribute('aria-expanded', picked === item);
+  open.append(item.dead ? el('i') : item.thumb, el('span', '', el('b', '', item.file.name), verdict(item)));
+  const li = el('li', picked === item ? 'on' : '', el('div', 'row', open, remover(item)));
+  if (!wide.matches && picked === item && (item.state === 'ready' || item.state === 'clean')) li.append(facts(item));
+  return li;
+}
+function draw() {
+  const ready = inState('ready'), clean = inState('clean');
+  if (!items.length) {
+    const tray = button('tray', '', PICTURE, choose);
+    tray.append(el('span', 'button main', touch ? '选择图片' : '选择或拖入图片'));
+    main.replaceChildren(tray);
+  } else if (items.length === 1) main.replaceChildren(detail(items[0], true));
+  else {
+    const count = el('p', 'head', `${items.length} 张图片`, button('', '', '全部移除', () => { items.forEach(drop); items = []; picked = null; draw(); }));
+    const list = el('div', '', count, el('ul', 'list', ...items.map(row)));
+    if (wide.matches) {
+      picked ??= items[0];
+      main.replaceChildren(el('div', 'split', list, el('div', 'side', el('p', 'head'), detail(picked))));
+    } else main.replaceChildren(list);
+  }
+  items.forEach(i => i.fresh = false);
+  main.inert = !!busy;
+  $('bar').hidden = !items.length;
+  const saving = !ready.length && clean.length;
+  $('bar').className = saving && clean.length > 1 ? 'save' : '';
+  $('zip').hidden = !(saving && clean.length > 1);
+  $('add').disabled = !!busy;
+  go.disabled = !!busy || !(ready.length || clean.length);
+  go.textContent = busy ? `正在清除 ${busy} / ${busy + ready.length - 1}`
+    : ready.length ? (items.length === 1 ? '清除信息' : `清除 ${ready.length} 张`)
+    : clean.length ? (clean.length === 1 ? '保存图片' : `保存 ${clean.length} 张`)
+    : '没有可清除的信息';
+}
 
-/* ---------- prints ---------- */
-function print(shot, lines) {
-  const fig = document.createElement('figure');
-  fig.className = 'print' + (lines.length ? lines[0].length > 34 ? ' long' : '' : ' none');
-  const box = document.createElement('div');
-  box.className = 'shot'; box.append(shot);
-  const wash = document.createElement('div'); wash.className = 'wash';
-  const list = document.createElement('ul');
-  list.className = 'tells';
-  lines.slice(0, 9).forEach((line, i) => {
-    const li = document.createElement('li');
-    li.style.setProperty('--i', i);
-    li.textContent = line.length > 180 ? line.slice(0, 180) + '…' : line;
-    list.append(li);
-  });
-  fig.append(box, wash, list, document.createElement('figcaption'));
-  return fig;
+/* ---------- pictures in ---------- */
+const choose = () => $('file-input').click();
+const drop = item => URL.revokeObjectURL(item.url);
+function remove(item) {
+  drop(item);
+  const at = items.indexOf(item);
+  items.splice(at, 1);
+  if (picked === item) picked = wide.matches ? items[Math.min(at, items.length - 1)] || null : null;
+  draw();
 }
-function layout() {
-  prints.classList.toggle('one', prints.children.length === 1);
-  go.disabled = phase === 'files' && !items.length;
-}
-function sample() {
-  phase = 'sample';
-  const fig = print($('sample').content.firstElementChild.cloneNode(true), [
-    '36.09540°N 75.70170°W', '2025:04:12 17:48:03', 'Apple iPhone 15 Pro', 'iPhone 15 Pro back camera 6.86mm f/1.78', '6.9mm f/1.8 1/1250s ISO 64', 'S/N F2LXK0Q1PN', 'IPTC 412 B'
-  ]);
-  prints.replaceChildren(fig);
-  layout();
-}
-
-async function handleFiles(list) {
-  const ok = /\.(png|jpe?g|bmp|webp)$/i;
-  if (phase !== 'files') { items.forEach(i => URL.revokeObjectURL(i.url)); items = []; results = []; }
-  let skipped = 0;
+const picture = url => { const img = new Image(); img.src = url; img.alt = ''; return img; };
+async function take(files) {
+  if (busy) return;
   const fresh = [];
-  for (const file of list) {
-    if (!ok.test(file.name) || items.concat(fresh).some(i => i.file.name === file.name && i.file.size === file.size)) { skipped++; continue; }
-    fresh.push({ file, url: URL.createObjectURL(file) });
+  for (const file of files) {
+    if (items.concat(fresh).some(i => i.file.name === file.name && i.file.size === file.size && i.file.lastModified === file.lastModified)) continue;
+    const type = TYPE[file.name.split('.').pop().toLowerCase()] || (EXT[file.type] && file.type);
+    const url = URL.createObjectURL(file);
+    fresh.push({ file, type, url, photo: picture(url), thumb: picture(url), info: { facts: [], found: new Set(), orientation: 1 }, state: 'none' });
   }
-  if (skipped) say(`${skipped} 个文件格式不支持或重复，已跳过`);
-  if (!fresh.length) return;
-  if (phase !== 'files') { prints.replaceChildren(); phase = 'files'; go.textContent = '清除'; light(false); }
-  for (const item of fresh) {
+  await Promise.all(fresh.map(async item => {
+    const fail = why => { item.state = 'error'; item.why = why; item.dead = true; };
+    if (!item.type) return fail('不支持这种格式');
+    try { await item.photo.decode(); } catch { return fail('打不开这张图片'); }
     item.info = await Metadata.read(item.file);
-    const img = new Image();
-    img.src = item.url; img.alt = item.file.name;
-    item.fig = print(img, item.info.lines);
-    const x = document.createElement('button');
-    x.type = 'button'; x.className = 'remove'; x.innerHTML = CROSS; x.setAttribute('aria-label', `移除 ${item.file.name}`);
-    x.onclick = () => {
-      URL.revokeObjectURL(item.url);
-      items = items.filter(i => i !== item); item.fig.remove();
-      items.length ? layout() : sample();
-    };
-    item.fig.append(x);
-    items.push(item);
-    prints.append(item.fig);
-    layout();
-  }
+    if (item.info.found.size || item.info.broken) item.state = 'ready';
+  }));
+  items.push(...fresh);
+  draw();
 }
 
 /* ---------- cleaning ---------- */
-const typeOf = file => file.type || { png: 'image/png', bmp: 'image/bmp', webp: 'image/webp' }[file.name.split('.').pop().toLowerCase()] || 'image/jpeg';
-async function viaCanvas(item, type) {
-  const img = new Image();
-  img.src = item.url;
-  await img.decode();
+async function redraw(item) {
   const c = document.createElement('canvas');
-  c.width = img.naturalWidth; c.height = img.naturalHeight;
-  c.getContext('2d').drawImage(img, 0, 0);
-  const lossless = type === 'image/png' || type === 'image/bmp';
-  const blob = await new Promise(r => c.toBlob(r, type, lossless ? 1 : .92));
-  if (!blob) throw new Error('无法导出');
-  return { blob, method: lossless ? '无损' : '重编码' };
+  c.width = item.photo.naturalWidth; c.height = item.photo.naturalHeight;
+  c.getContext('2d').drawImage(item.photo, 0, 0);
+  const blob = await new Promise(r => c.toBlob(r, item.type, .92));
+  if (!blob) throw new Error();
+  return { blob, kept: blob.type === 'image/png' };
 }
-async function processImage(item) {
-  const type = typeOf(item.file);
-  let made;
-  // A turned JPEG relies on its EXIF to stand upright, so it is redrawn instead of cut.
-  if (type === 'image/jpeg' && item.info.orientation === 1) {
-    try { made = { blob: await Metadata.stripJpeg(item.file), method: '无损' }; } catch { /* fall through */ }
-  }
-  if (type === 'image/png') {
-    try { made = { blob: await Metadata.stripPng(item.file), method: '无损' }; } catch { /* fall through */ }
-  }
-  made ??= await viaCanvas(item, type);
-  const left = await Metadata.read(made.blob);
-  return { ...made, left: [...left.found] };
+async function wash(item) {
+  try {
+    let made;
+    if (!item.info.broken) try { made = { blob: await Metadata.strip[item.type](item.file, item.info.orientation), kept: true }; } catch { /* redraw it instead */ }
+    made ??= await redraw(item);
+    // Read the result again before calling it clean
+    const left = await Metadata.read(made.blob);
+    if (left.found.size) throw new Error('left');
+    const dot = item.file.name.lastIndexOf('.'), stem = dot > 0 ? item.file.name.slice(0, dot) : item.file.name;
+    const ext = made.blob.type === item.type && dot > 0 ? item.file.name.slice(dot + 1) : EXT[made.blob.type] || 'png';
+    item.out = { ...made, name: `${stem}_cleaned.${ext}` };
+    item.state = 'clean';
+  } catch { item.state = 'error'; item.why = '没能清除，原图没有改动'; }
+  item.fresh = true;
 }
-function save() {
-  if (!results.length) return;
-  if ($('zip-download-toggle').checked && typeof JSZip !== 'undefined') {
-    const zip = new JSZip();
-    results.forEach(r => zip.file(r.name, r.blob));
-    zip.generateAsync({ type: 'blob' }).then(z => saveAs(z, 'cleaned_images.zip'));
-  } else results.forEach((r, i) => setTimeout(() => saveAs(r.blob, r.name), i * 300));
-}
-const wait = ms => new Promise(r => setTimeout(r, ms));
-const extOf = { 'image/png': 'png', 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/bmp': 'bmp' };
-
 async function clean() {
-  if (phase === 'done') return save();
-  if (phase === 'washed') { light(false); sample(); go.textContent = '清除'; return; }
-  if (phase === 'sample') {
-    prints.firstChild.classList.add('gone');
-    await wait(620);
-    light(true, true);
-    phase = 'washed'; go.textContent = '↺';
-    return;
-  }
-  phase = 'busy';
-  prints.classList.add('busy');
-  go.disabled = $('select-files').disabled = true;
-  results = [];
-  let failed = 0;
-  for (const [n, item] of items.entries()) {
-    go.textContent = `${n + 1} / ${items.length}`;
-    item.fig.classList.add('working');
-    const cap = item.fig.querySelector('figcaption');
-    try {
-      const r = await processImage(item);
-      const dot = item.file.name.lastIndexOf('.');
-      // The browser may hand back another format than the one asked for (BMP comes back as PNG)
-      const same = r.blob.type === typeOf(item.file);
-      const name = `${item.file.name.slice(0, dot)}_cleaned.${same ? item.file.name.slice(dot + 1) : extOf[r.blob.type] || 'png'}`;
-      results.push({ blob: r.blob, name });
-      cap.textContent = `${name}  ${r.method}  ${size(item.file.size)} → ${size(r.blob.size)}` + (r.left.length ? `  残留 ${r.left.join(' ')}` : '');
-      item.fig.classList.add('gone');
-      if (r.left.length) item.fig.classList.add('error');
-    } catch (e) {
-      failed++;
-      item.fig.classList.add('error');
-      cap.textContent = `${item.file.name}  失败  ${e.message || ''}`;
-    }
-    await wait(180);
-  }
-  await wait(500);
-  light(true, true);
-  items.forEach(i => { i.fig.classList.remove('working'); i.fig.classList.add('done'); });
-  prints.classList.remove('busy');
-  $('select-files').disabled = false;
-  phase = 'done';
-  go.textContent = '下载';
-  go.disabled = !results.length;
-  if (failed) say(`${failed} 个文件处理失败`);
-  prints.querySelectorAll('.remove').forEach(x => x.remove());
-  save();
+  for (const item of inState('ready')) { busy++; draw(); await wash(item); }
+  busy = 0;
+  draw();
+  $('status').textContent = `已清除 ${inState('clean').length} 张`;
 }
-go.onclick = clean;
 
-/* ---------- getting files in: button, drop anywhere, paste ---------- */
-$('select-files').onclick = () => $('file-input').click();
-$('file-input').onchange = e => { handleFiles([...e.target.files]); e.target.value = ''; };
+/* ---------- pictures out ---------- */
+function download(blob, name) {
+  const a = el('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+async function save() {
+  let out = inState('clean').map(i => i.out);
+  if (out.length > 1 && $('zip-download-toggle').checked && window.JSZip) {
+    const zip = new JSZip();
+    out.forEach((o, n) => zip.file(out.findIndex(x => x.name === o.name) === n ? o.name : `${n + 1}_${o.name}`, o.blob));
+    out = [{ name: 'cleaned_images.zip', blob: await zip.generateAsync({ type: 'blob' }) }];
+  } else if (touch && navigator.canShare) {
+    // On a phone the share sheet is the way into the photo library
+    const files = out.map(o => new File([o.blob], o.name, { type: o.blob.type }));
+    if (navigator.canShare({ files })) try { return await navigator.share({ files }); } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  out.forEach((o, n) => setTimeout(() => download(o.blob, o.name), n * 300));
+}
+go.onclick = () => inState('ready').length ? clean() : save();
+
+/* ---------- button, drop anywhere, paste ---------- */
+$('add').onclick = choose;
+$('file-input').onchange = e => { take([...e.target.files]); e.target.value = ''; };
 let depth = 0;
-addEventListener('dragenter', e => { e.preventDefault(); depth++; document.body.classList.add('drag'); });
-addEventListener('dragleave', () => { if (--depth <= 0) document.body.classList.remove('drag'); });
+const drag = on => document.body.classList.toggle('drag', on);
+addEventListener('dragenter', e => { e.preventDefault(); depth++; drag(true); });
+addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; drag(false); } });
 addEventListener('dragover', e => e.preventDefault());
-addEventListener('drop', e => { e.preventDefault(); depth = 0; document.body.classList.remove('drag'); if (phase !== 'busy') handleFiles([...e.dataTransfer.files]); });
-addEventListener('paste', e => { if (e.clipboardData.files.length && phase !== 'busy') handleFiles([...e.clipboardData.files]); });
+addEventListener('drop', e => { e.preventDefault(); depth = 0; drag(false); take([...e.dataTransfer.files]); });
+addEventListener('paste', e => { if (e.clipboardData.files.length) take([...e.clipboardData.files]); });
 
-sample();
+/* ---------- light and dark ---------- */
+const root = document.documentElement, dark = matchMedia('(prefers-color-scheme:dark)');
+try { const t = localStorage.getItem('theme'); if (t) root.dataset.theme = t; } catch {}
+$('theme-toggle').onclick = () => {
+  const now = root.dataset.theme || (dark.matches ? 'dark' : 'light'), next = now === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = next;
+  try { localStorage.setItem('theme', next); } catch {}
+};
+wide.addEventListener('change', draw);
+draw();
 })();
