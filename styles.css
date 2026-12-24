@@ -49,7 +49,7 @@ h1{padding:52px 0 22px;text-align:center;font-size:clamp(24px,7.9vw,33px);font-w
 @keyframes land{from{opacity:0;transform:translateY(-18px) scale(1.12)}}
 
 #buttons{display:grid;gap:10px;margin-top:14px}
-#buttons button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:0 16px;border-radius:17px;font-size:17px;font-weight:600;background:var(--well);box-shadow:inset 0 0 0 1px var(--line);transition:background .35s,color .35s,box-shadow .35s,transform .15s}
+#buttons button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:0 16px;border-radius:17px;font-size:17px;font-weight:600;background:var(--well);box-shadow:inset 0 0 0 1px var(--line);transition:transform .15s}
 #buttons svg{flex:none;width:22px;height:22px}
 #buttons .main{color:var(--on);background:linear-gradient(var(--lift),var(--accent));box-shadow:inset 0 1px 0 oklch(100% 0 0/.28),inset 0 0 0 1px oklch(from var(--accent) l c h/.5),0 12px 20px -10px oklch(from var(--cast) l c h/.75)}
 #buttons button:disabled{cursor:default;color:oklch(from var(--soft) l c h/.62)}
