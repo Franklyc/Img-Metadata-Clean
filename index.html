@@ -1,100 +1,65 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>图片元数据彻底清除工具</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图片元数据彻底清除工具</title>
+<meta name="theme-color" content="#b9150c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400..800&family=Noto+Sans+SC:wght@500;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
-    <div class="container">
-        <header class="fade-in">
-            <h1>图片元数据彻底清除工具</h1>
-            <p class="subtitle">彻底去除EXIF/IPTC/XMP等元数据，最大限度保持图像质量</p>
-        </header>
+<header>
+  <h1>图片元数据彻底清除工具</h1>
+  <button id="theme-toggle" type="button" aria-label="灯" aria-pressed="false"><i></i></button>
+</header>
 
-        <div id="alerts"></div>
+<main id="prints"></main>
 
-        <div class="card fade-in" style="animation-delay: 0.1s;">
-            <div id="upload-area" class="upload-area">
-                <div class="upload-icon">
-                    <i class="fas fa-cloud-upload-alt"></i>
-                </div>
-                <div class="upload-text">拖放图片文件到此处或点击选择</div>
-                <div class="upload-hint">支持 PNG, JPG, JPEG, BMP, WEBP 格式</div>
-                <input type="file" id="file-input" multiple accept="image/png, image/jpeg, image/bmp, image/webp">
-            </div>
+<footer>
+  <label class="zip"><input type="checkbox" id="zip-download-toggle"><span>ZIP</span></label>
+  <button id="select-files" type="button">选择图片</button>
+  <button id="process-files" type="button">清除</button>
+</footer>
+<input type="file" id="file-input" multiple accept="image/png,image/jpeg,image/bmp,image/webp" hidden>
+<p id="alerts" role="status"></p>
+<div id="flash"></div>
 
-            <div class="btn-group">
-                <button id="select-files" class="btn btn-primary">
-                    <i class="fas fa-folder-open" style="margin-right: 8px;"></i> 选择文件
-                </button>
-                <button id="process-files" class="btn btn-secondary" disabled>
-                    <i class="fas fa-magic" style="margin-right: 8px;"></i> 清除元数据
-                </button>
-            </div>
+<template id="sample">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="海边灯塔">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b78c5"/><stop offset=".55" stop-color="#8cc6e8"/><stop offset="1" stop-color="#ffe3b8"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8fa8"/><stop offset="1" stop-color="#0b3c5d"/></linearGradient>
+    <linearGradient id="tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#f3e9d8"/><stop offset="1" stop-color="#b9a995"/></linearGradient>
+    <clipPath id="body"><path d="M842 250h96l26 330H816z"/></clipPath>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v520H0z"/>
+  <circle cx="300" cy="400" r="62" fill="#fff6dc"/>
+  <g fill="#fff" opacity=".85"><path d="M70 188c40-46 96-40 118-10 30-34 92-22 104 14 40-6 62 14 64 34H36c2-22 14-36 34-38z"/><path d="M520 108c28-32 70-28 86-6 24-22 68-12 76 14 30-4 46 10 48 26H492c2-20 10-30 28-34z" opacity=".8"/></g>
+  <path fill="#6f9fb4" d="M0 508c90-60 170-74 260-40 70 26 150 20 230 52v20H0z"/>
+  <path fill="url(#sea)" d="M0 512h1200v288H0z"/>
+  <g stroke="#ffe9c4" stroke-width="7" stroke-linecap="round" opacity=".8"><path d="M242 540h120M262 566h76M232 594h150M270 624h70M250 656h110M284 690h44"/></g>
+  <g stroke="#bfe4ea" stroke-width="4" stroke-linecap="round" opacity=".5"><path d="M40 600h90M470 574h110M430 660h150M90 724h140M520 740h90"/></g>
+  <g><path fill="#7a2f1d" d="M452 604h132l-22 34h-92z"/><path fill="#fff" d="M514 486v108h-60z"/><path fill="#ffd9a0" d="M524 506l46 88h-46z"/><path stroke="#3c1b12" stroke-width="5" d="M519 480v126"/></g>
+  <path fill="#33532f" d="M620 800c10-90 52-118 78-172 26-52 90-78 176-74 120 6 220-10 326 40v206z"/>
+  <path fill="#4d7a3c" d="M698 628c26-52 90-78 176-74 120 6 220-10 326 40v34c-120-44-220-34-316-34-86 0-136 4-186 34z"/>
+  <path fill="#5b4636" d="M620 800c10-90 52-118 78-172 10 40 0 60 24 86 20 22 6 50 26 86z"/>
+  <path fill="#1d3a22" opacity=".45" d="M960 580l240 60v40L900 590z"/>
+  <path fill="url(#tower)" d="M842 250h96l26 330H816z"/>
+  <g clip-path="url(#body)" fill="#d8352a"><path d="M800 306h180v62H800zM800 432h180v66H800z"/></g>
+  <path clip-path="url(#body)" fill="#000" opacity=".16" d="M912 250h60v340h-34z"/>
+  <path fill="#22313a" d="M828 236h124v18H828zM846 172h88v64h-88z"/><path fill="#ffe27a" d="M856 182h68v46h-68z"/><path fill="#b8281f" d="M890 124l58 50H832z"/><path stroke="#22313a" stroke-width="5" d="M890 98v32M890 182v46"/>
+  <path fill="#22313a" d="M876 536h30v44h-30z"/>
+  <path fill="#f3e9d8" d="M986 520h110v66H986z"/><path fill="#8a3324" d="M972 524l69-50 70 50z"/><path fill="#22313a" d="M1010 542h22v44h-22zM1056 542h22v20h-22z"/>
+  <g fill="none" stroke="#22313a" stroke-width="5" stroke-linecap="round"><path d="M640 230c14-16 28-16 36 0 10-16 24-16 38 0M724 290c10-12 20-12 26 0 8-12 18-12 28 0"/></g>
+</svg>
+</template>
 
-            <div class="download-option"
-                style="margin-top: 1rem; display: flex; align-items: center; justify-content: center;">
-                <label class="switch" style="margin-right: 10px;">
-                    <input type="checkbox" id="zip-download-toggle">
-                    <span class="slider round"></span>
-                </label>
-                <span>打包为ZIP下载</span>
-            </div>
-
-            <div id="file-list" class="file-list"></div>
-
-            <div id="progress-container" class="progress-container">
-                <div class="progress-bar">
-                    <div id="progress-fill" class="progress-fill"></div>
-                </div>
-                <div id="progress-text" class="progress-text">处理中...</div>
-            </div>
-        </div>
-
-        <!-- Add container for the report -->
-        <div id="report-container" class="report-container" style="display: none;">
-            <!-- Report content will be generated here by script.js -->
-        </div>
-
-        <div class="features">
-            <div class="feature-card fade-in" style="animation-delay: 0.2s;">
-                <div class="feature-icon">
-                    <i class="fas fa-shield-alt"></i>
-                </div>
-                <h3 class="feature-title">彻底清除</h3>
-                <p class="feature-desc">完全去除EXIF、IPTC、XMP等所有元数据，保护隐私</p>
-            </div>
-            <div class="feature-card fade-in" style="animation-delay: 0.3s;">
-                <div class="feature-icon">
-                    <i class="fas fa-image"></i>
-                </div>
-                <h3 class="feature-title">质量优先</h3>
-                <p class="feature-desc">智能处理算法，PNG/BMP无损，JPEG接近无损</p>
-            </div>
-            <div class="feature-card fade-in" style="animation-delay: 0.4s;">
-                <div class="feature-icon">
-                    <i class="fas fa-lock"></i>
-                </div>
-                <h3 class="feature-title">本地处理</h3>
-                <p class="feature-desc">100%在浏览器中完成，图片不会上传到任何服务器</p>
-            </div>
-        </div>
-    </div>
-
-    <button id="theme-toggle" class="theme-toggle">
-        <i class="fas fa-moon"></i>
-    </button> <!-- 引入必要的库 -->
-    <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
-    <!-- Note: exif-js is generally for reading, piexif.js is for modifying/removing -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/piexifjs/1.0.6/piexif.js"></script>
-    <script src="script.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="metadata.js"></script>
+<script src="script.js"></script>
 </body>
-
 </html>
