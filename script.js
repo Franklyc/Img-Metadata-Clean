@@ -30,32 +30,6 @@ function near([lat, lon]) {
   return best;
 }
 
-/* ---------- the palette, read from the photo ---------- */
-function hues(img) {
-  const c = document.createElement('canvas'), n = 28; c.width = c.height = n;
-  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, n, n);
-  const d = g.getImageData(0, 0, n, n).data, bins = Array.from({ length: 24 }, () => [0, 0, 0, 0]);
-  const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
-  for (let i = 0; i < d.length; i += 4) {
-    const r = lin(d[i]), gg = lin(d[i + 1]), b = lin(d[i + 2]);
-    const l = Math.cbrt(.4122214708 * r + .5363325363 * gg + .0514459929 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * gg + .1073969566 * b), s = Math.cbrt(.0883024619 * r + .2817188376 * gg + .6299787005 * b);
-    const L = .2104542553 * l + .793617785 * m - .0040720468 * s, A = 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, B = .0259040371 * l + .7827717662 * m - .808675766 * s, C = Math.hypot(A, B);
-    if (L < .2 || L > .97 || C < .01) continue;
-    const bin = bins[Math.floor((Math.atan2(B, A) / Math.PI + 1) * 11.999)];
-    bin[0] += C; bin[1] += A * C; bin[2] += B * C; bin[3] += C * C;
-  }
-  const hue = b => (Math.atan2(b[2], b[1]) * 180 / Math.PI + 360) % 360, apart = (a, b) => Math.abs((a - b + 540) % 360 - 180);
-  bins.sort((a, b) => b[0] - a[0]);
-  if (!bins[0][0]) return [242, .02, 58];
-  const h = hue(bins[0]), other = bins.find(b => b[0] > bins[0][0] * .12 && apart(hue(b), h) > 70);
-  return [h, Math.max(.04, Math.min(.095, bins[0][3] / bins[0][0] * 1.2)), other ? hue(other) : h];
-}
-function tint() {
-  const lead = items.find(i => !i.dead), s = document.documentElement.style;
-  if (lead) lead.hue ??= hues(lead.photo);
-  ['--h', '--c', '--w'].forEach((k, n) => lead ? s.setProperty(k, lead.hue[n].toFixed(4)) : s.removeProperty(k));
-}
-
 /* ---------- drawing ---------- */
 const said = (item, key) => [...new Set(item.info.facts.filter(f => f[0] === key).map(f => f[1]))];
 // What the photo gives away, in one line
@@ -98,16 +72,18 @@ function build(item) {
   };
   item.show();
 }
-const SPREAD = [['0', '0deg', 1], ['-46%', '-7deg', .86], ['46%', '7deg', .86]];
+const FAN = [, [[0, 0, 1]], [[-38, -6, .94], [38, 6, .94]], [[0, 0, 1], [-72, -8, .86], [72, 8, .86]]];
 function prints() {
-  const box = $('prints'), top = items.filter(i => !i.dead).slice(0, 3);
+  const box = $('prints'), top = items.filter(i => !i.dead).slice(0, 3), alone = top.length === 1;
   [...box.children].forEach(p => { if (!top.some(i => i.print === p)) p.remove(); });
   top.forEach((item, n) => {
-    if (!item.print) { item.print = el('span', 'print', item.photo); item.print.style.setProperty('--r', Math.max(.62, Math.min(1.7, item.photo.naturalWidth / item.photo.naturalHeight))); item.print.style.animationDelay = n * 70 + 'ms'; }
-    const s = item.print.style, [x, a, k] = top.length === 1 ? ['0', '0deg', 1] : SPREAD[n];
-    s.setProperty('--x', x); s.setProperty('--a', a); s.setProperty('--s', k); s.zIndex = 3 - n;
+    if (!item.print) { item.print = el('span', 'print', item.photo); item.print.style.animationDelay = n * 70 + 'ms'; }
+    const s = item.print.style, [x, a, k] = FAN[top.length][n], r = item.photo.naturalWidth / item.photo.naturalHeight;
+    s.setProperty('--r', Math.max(alone ? .5 : .78, Math.min(alone ? 1.9 : 1, r)));
+    s.setProperty('--x', x + 'px'); s.setProperty('--a', a + 'deg'); s.setProperty('--s', k); s.zIndex = 3 - n;
     if (item.print.parentNode !== box) box.append(item.print);
   });
+  if (top[0]) $('glow').replaceChildren(top[0].glow ??= picture(top[0].url));
   document.body.classList.toggle('has', !!top.length);
 }
 function draw() {
@@ -117,8 +93,8 @@ function draw() {
   $('files').hidden = !items.length;
   $('count').hidden = items.length < 2;
   $('count').firstChild.textContent = `${items.length} 张图片`;
-  if (!items.length) $('prints').parentNode.classList.remove('sweep');
-  prints(); tint(); buttons();
+  if (!items.length) $('art').classList.remove('sweep');
+  prints(); buttons();
 }
 function buttons() {
   const ready = inState('ready').length, clean = inState('clean').length, saving = !ready && clean;
