@@ -40,7 +40,7 @@ h2{font-size:16px;font-weight:600;line-height:1.4;white-space:nowrap;overflow:hi
 .tell div{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--line)}
 dt{color:var(--soft)}
 dd{white-space:pre-line;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
-.say{padding:14px 16px;border-top:1px solid var(--line)}
+.say{margin:0 16px;padding:14px 0;border-top:1px solid var(--line)}
 .done{display:flex;align-items:center;gap:6px;color:var(--accent)!important;font-weight:500}
 .done svg{width:18px;height:18px;stroke-width:2}
 .gone{margin-top:4px;color:var(--soft)}
@@ -69,17 +69,17 @@ dd{white-space:pre-line;overflow-wrap:anywhere;font-variant-numeric:tabular-nums
 @media(max-width:480px){#bar.save{flex-wrap:wrap}#bar.save #zip{width:100%;min-height:32px}}
 @media(min-width:800px){
   #main{flex:none;padding:12px var(--side) 8px}
-  .tray{height:min(560px,calc(100dvh - 120px))}
+  .tray{flex:none;height:448px}
   #bar{border:0}
   #main:has(.split)+#bar{border-top:1px solid var(--line)}
   .detail{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch}
-  .photo{padding:16px;min-height:420px}
+  .photo{padding:16px;min-height:446px}
   .photo img{max-height:62svh;border-radius:4px}
   .facts{padding:8px 8px 16px}
   .split{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
   .split .detail{display:block}
   .split .photo{min-height:0}
-  .split .photo img{max-height:32svh}
+  .split .photo img{max-height:26svh}
   .on .open{background:var(--press)}
   #zip{margin-right:6px}
   #bar{justify-content:flex-end}

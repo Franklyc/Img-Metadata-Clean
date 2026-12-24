@@ -78,10 +78,10 @@ function draw() {
     main.replaceChildren(tray);
   } else if (items.length === 1) main.replaceChildren(detail(items[0], true));
   else {
+    if (wide.matches) picked ??= items[0];
     const count = el('p', 'head', `${items.length} 张图片`, button('', '', '全部移除', () => { items.forEach(drop); items = []; picked = null; draw(); }));
     const list = el('div', '', count, el('ul', 'list', ...items.map(row)));
     if (wide.matches) {
-      picked ??= items[0];
       main.replaceChildren(el('div', 'split', list, el('div', 'side', el('p', 'head'), detail(picked))));
     } else main.replaceChildren(list);
   }
