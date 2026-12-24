@@ -88,8 +88,7 @@ dd{font:500 17px/1.45 var(--serif);text-align:right;overflow-wrap:anywhere;white
   .title{grid-column:2;grid-row:1;justify-self:start}
   .view{flex:1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 68px;align-items:center;align-content:center;padding-bottom:4svh}
   .mat{padding:18px}
-  .lead{font-size:27px}
-  .map{width:160px;height:160px}
+  .lead{font-size:25px}
   .strip+.view{--H:52svh}
   .over{text-align:left;padding:0}.gone{margin-left:0}
   .side{padding:0}
