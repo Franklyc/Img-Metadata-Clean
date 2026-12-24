@@ -13,4 +13,5 @@
   document.getElementById('sample').onclick = () => samples(['IMG_4127.JPG']);
   const q = new URLSearchParams(location.search).get('files');
   if (q) samples(q.split(','));
+  if (q && /clear/.test(location.search)) setTimeout(() => document.getElementById('go').click(), 1800);
 }

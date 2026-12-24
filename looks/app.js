@@ -83,7 +83,7 @@ function label(ready = inState('ready'), clean = inState('clean')) {
   $('add').disabled = busy;
   go.disabled = busy || act === 'none';
   go.dataset.act = act;
-  go.replaceChildren(...look.label ? look.label(act, n, busy, items.length) : [busy ? '正在清除' : act === 'clear' ? (items.length === 1 ? '清除信息' : `清除 ${n} 张的信息`) : act === 'save' ? (n === 1 ? '保存图片' : `保存 ${n} 张`) : '没有可清除的信息']);
+  go.replaceChildren(...(look.label ? look.label(act, n, busy, items.length) : [busy ? '正在清除' : act === 'clear' ? (items.length === 1 ? '清除信息' : `清除 ${n} 张的信息`) : act === 'save' ? (n === 1 ? '保存图片' : `保存 ${n} 张`) : '没有可清除的信息']).filter(Boolean));
 }
 
 /* ---------- pictures in ---------- */

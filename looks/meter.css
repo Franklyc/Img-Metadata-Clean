@@ -1,5 +1,5 @@
 :root{color-scheme:light;--ground:#d3d4d1;--panel:#e4e5e2;--rise:#f3f3f1;--sink:#c4c5c2;--ink:#1a1b1b;--soft:#565856;--line:#1a1b1b24;--hi:#ffffffc9;--lo:#0000002e;--accent:#c83c17;--on:#fff;--bad:#ad2a0c;--b1:#8f918e;--b2:#d9dad7;--edge:#5b5d5a}
-:root[data-theme=dark]{color-scheme:dark;--ground:#161718;--panel:#1f2122;--rise:#303234;--sink:#0e0f10;--ink:#efece4;--soft:#a19f98;--line:#efece41f;--hi:#ffffff1f;--lo:#00000080;--accent:#d2451d;--on:#fff;--bad:#ff8e6e;--b1:#151617;--b2:#434649;--edge:#090a0a}
+:root[data-theme=dark]{color-scheme:dark;--ground:#161718;--panel:#1f2122;--rise:#3b3e40;--sink:#0e0f10;--ink:#efece4;--soft:#a19f98;--line:#efece41f;--hi:#ffffff1f;--lo:#00000080;--accent:#d2451d;--on:#fff;--bad:#ff8e6e;--b1:#191b1c;--b2:#585c5f;--edge:#0b0c0c}
 body{background:var(--ground);color:var(--ink);font:400 16px/1.5 "Barlow","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
 .num b,.deg b,.rows dd,h2,.file p{font-family:"Barlow Semi Condensed","PingFang SC","Noto Sans SC",sans-serif;font-variant-numeric:tabular-nums}
 h1{font-size:16px;font-weight:600;letter-spacing:.03em}

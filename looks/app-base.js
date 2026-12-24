@@ -15,7 +15,7 @@ const run = (ms, step, curve = ease) => still.matches ? (step(1), Promise.resolv
 
 /* ---------- where on earth, worked out in the page ---------- */
 const Globe = (() => {
-  const rad = Math.PI / 180, dec = v => { let x = 0, y = 0, o = []; for (let i = 0; i < v.length; i += 2) o.push([(x += v[i]) / 10, (y += v[i + 1]) / 10]); return o; };
+  const rad = Math.PI / 180, TAU = Math.PI * 2, dec = v => { let x = 0, y = 0, o = []; for (let i = 0; i < v.length; i += 2) o.push([(x += v[i]) / 10, (y += v[i + 1]) / 10]); return o; };
   const land = WORLD.land.split(';').map(r => dec(r.split(',').map(Number)));
   const net = [];
   for (let a = -180; a < 180; a += 15) { const l = []; for (let b = -75; b <= 75; b += 5) l.push([a, b]); net.push(l); }
@@ -27,10 +27,19 @@ const Globe = (() => {
       return [c * Math.sin(l), -(c0 * s - s0 * c * k), s0 * s + c0 * c * k];
     };
     let ground = '', lines = '';
+    const inside = ring => { const x = lon0 > 0 ? lon0 - 180 : lon0 + 180, y = -lat0; let odd = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[i], [c, d] = ring[j]; if (b > y !== d > y && x < (c - a) * (y - b) / (d - b) + a) odd = !odd; } return odd; };
     for (const ring of land) {
       const p = ring.map(at);
-      if (p.every(q => q[2] < 0)) continue;
-      ground += 'M' + p.map(([x, y, z]) => { if (z < 0) { const n = Math.hypot(x, y) || 1; x /= n; y /= n; } return (x * R).toFixed(1) + ' ' + (y * R).toFixed(1); }).join('L') + 'Z';
+      if (p.every(q => q[2] < 0) && !inside(ring)) continue;
+      // What lies behind the horizon is laid out around the disc, so every outline stays closed; the disc then clips it
+      let d = '', was = null;
+      const put = (r, w) => { d += (d ? 'L' : 'M') + (r * Math.cos(w) * R).toFixed(1) + ' ' + (r * Math.sin(w) * R).toFixed(1); };
+      for (const [x, y, z] of p) {
+        const n = Math.hypot(x, y), r = z < 0 ? 3 - 2 * n : n, w = Math.atan2(y, x);
+        if (was && z < 0 && was[2]) { let t = w - was[1]; t -= Math.round(t / TAU) * TAU; for (let k = Math.ceil(Math.abs(t) / .5), i = 1; i < k; i++) put(was[0] + (r - was[0]) * i / k, was[1] + t * i / k); }
+        put(r, w); was = [r, w, z < 0];
+      }
+      ground += (inside(ring) ? `M${-9 * R} ${-9 * R}H${9 * R}V${9 * R}H${-9 * R}Z` : '') + d + 'Z';
     }
     for (const line of net) {
       let pen = 'M';

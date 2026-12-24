@@ -17,15 +17,15 @@ const blades = (r, out = 170) => {
 const iris = (cls, box) => svg(`<g class="blades">${Array(N).fill('<path/><path class="edge"/>').join('')}</g>`, 'iris ' + cls, box);
 const open = (s, r) => blades(Math.max(r, .6)).forEach((b, i) => { const p = s.querySelectorAll('path'); p[i * 2].setAttribute('d', b.d); p[i * 2].style.setProperty('--l', (b.light * .5 + .5).toFixed(2)); p[i * 2 + 1].setAttribute('d', b.edge); });
 const ticks = (n, r, long, short, each) => Array.from({ length: n }, (_, i) => { const a = i / n * TAU - Math.PI / 2, l = i % each ? short : long; return `M${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}L${(Math.cos(a) * (r - l)).toFixed(2)} ${(Math.sin(a) * (r - l)).toFixed(2)}`; }).join('');
-const dial = () => svg(`<circle r="99" class="ring"/><path class="ticks" d="${ticks(72, 95, 9, 4.5, 6)}"/><g class="world"><circle r="78" class="sea"/><path class="net"/><path class="ground"/></g><path class="cross" d="M-78 0H-9M9 0H78M0 -78V-9M0 9V78"/><circle r="3.4" class="dot"/><path class="index" d="M0 -106l-5 -7h10z"/>`, 'dial', '-114 -116 228 232');
+const dial = () => svg(`<defs><clipPath id="disc"><circle r="78"/></clipPath></defs><circle r="99" class="ring"/><path class="ticks" d="${ticks(72, 95, 9, 4.5, 6)}"/><g class="world"><circle r="78" class="sea"/><g clip-path="url(#disc)"><path class="net"/><path class="ground" fill-rule="evenodd"/></g></g><path class="cross" d="M-78 0H-9M9 0H78M0 -78V-9M0 9V78"/><circle r="3.4" class="dot"/><path class="index" d="M0 -106l-5 -7h10z"/>`, 'dial', '-114 -116 228 232');
 const turn = (g, lat, lon) => { const p = Globe.paths(lat, lon, 78); g.querySelector('.ground').setAttribute('d', p.ground); g.querySelector('.net').setAttribute('d', p.lines); };
 
 LOOKS.meter = {
   empty(choose, words) {
     const s = iris('big', '-100 -100 200 200'), b = button('lens', '', choose, svg(`<path class="ticks" d="${ticks(120, 99, 5, 2.6, 10)}"/>`, 'scale', '-100 -100 200 200'), el('span', 'barrel', el('span', 'well', el('span', 'glass'), s)), el('span', 'words', svg(ICON.plus), words));
-    let r = 47; open(s, 14); run(900, t => open(s, 14 + 33 * t));
+    let r = 50; open(s, 12); run(900, t => open(s, 12 + 38 * t));
     const to = z => { const a = r; r = z; run(320, t => open(s, a + (z - a) * t)); };
-    b.onpointerenter = () => to(54); b.onpointerleave = () => to(47);
+    b.onpointerenter = () => to(58); b.onpointerleave = () => to(50);
     return b;
   },
   label: (act, n, busy, all) => [el('b', '', act === 'save' ? '保存' : '清除'), all > 1 && act !== 'none' && el('small', '', n + ' 张')],

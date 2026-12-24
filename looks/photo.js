@@ -17,13 +17,30 @@ const hues = img => {
   if (!best[0]) return [250, 0];
   return [(Math.atan2(best[2], best[1]) * 180 / Math.PI + 360) % 360, Math.min(.115, best[3] / best[0] * 1.25)];
 };
-const scene = (id, sky, body) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${sky.map((c, i) => `<stop offset="${i / (sky.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient></defs><rect width="240" height="300" fill="url(#${id})"/>${body}`;
+// Three small prints: each shape is lit from above and pales into haze at its foot
+const print = (id, sky, layers, extra = '') => {
+  const ramp = (n, c) => `<linearGradient id="${id + n}" x1="0" y1="0" x2="0" y2="1">${c.map((x, i) => `<stop offset="${i / (c.length - 1)}" stop-color="${x}"/>`).join('')}</linearGradient>`;
+  return `<defs>${ramp('s', sky)}${layers.map((l, i) => ramp(i, l[1])).join('')}</defs><rect width="240" height="300" fill="url(#${id}s)"/>${extra}${layers.map((l, i) => `<path fill="url(#${id + i})" d="${l[0]}"/>${l[2] || ''}`).join('')}`;
+};
 const PRINTS = [
-  scene('p1', ['#8fa79c', '#c9d2b4', '#eadfb8'], '<path fill="#9db39a" d="M0 150C40 120 70 128 104 142S180 110 240 132V300H0Z"/><path fill="#6f9480" d="M0 186C50 160 92 196 140 178S210 156 240 170V300H0Z"/><path fill="#48735f" d="M0 226C44 214 80 236 130 222S206 204 240 216V300H0Z"/><path fill="#2f5548" d="M0 262C60 246 120 276 240 250V300H0Z"/>'),
-  scene('p3', ['#22384d', '#4a6b80', '#b7b9ac'], '<circle cx="168" cy="84" r="17" fill="#f3ead2"/><path fill="#36566a" d="M0 176C30 168 60 152 92 160S140 178 170 172 220 160 240 166V200H0Z"/><path fill="#2a4a5d" d="M0 196H240V300H0Z"/><path fill="#8fa3a4" d="M152 204h34v3h-34zM144 216h48v3h-48zM156 229h26v3h-26zM140 244h52v3h-52zM158 260h22v3h-22z" opacity=".8"/>'),
-  scene('p2', ['#86a9bd', '#c6cfca', '#f3d9b4', '#f0bd8c'], '<circle cx="86" cy="150" r="25" fill="#fff3da"/><path fill="#c79d8a" d="M0 168C24 150 44 158 66 146S104 118 128 130 176 164 200 150 226 142 240 148V206H0Z"/><path fill="#8d7a80" d="M0 186C40 168 66 184 100 176S160 160 188 172 224 178 240 172V206H0Z"/><path fill="#d9b092" d="M0 204H240V300H0Z"/><path fill="#8d7a80" opacity=".5" d="M0 204H240V214C200 226 150 212 110 222S40 212 0 220Z"/><path fill="#fff0d2" d="M64 212h44v3H64zM56 224h58v3H56zM70 238h32v3H70zM52 254h64v3H52zM72 272h30v3H72z" opacity=".85"/><path fill="#5c5661" d="M240 236C214 232 196 246 178 250S146 262 132 276 118 300 118 300H240Z"/>')
+  print('a', ['#6f94a0', '#b9cbbd', '#efe6c4'], [
+    ['M0 142C18 134 30 120 48 118S78 132 92 128 122 98 142 100 176 128 192 126 226 112 240 114V230H0Z', ['#8ba9a0', '#cfd8bd']],
+    ['M0 178C26 170 40 150 64 152S104 176 126 172 164 146 186 148 222 162 240 158V260H0Z', ['#5f8b80', '#a9c2a4']],
+    ['M0 214C30 208 58 190 90 196S140 218 168 210 214 188 240 192V300H0Z', ['#3c6d62', '#7fa488']],
+    ['M0 252C40 240 84 236 122 246S196 262 240 238V300H0Z', ['#234c45', '#47765f']]]),
+  print('b', ['#182c44', '#2f5470', '#7d9aa3', '#d3cfb9'], [
+    ['M0 178C22 172 40 158 64 160S108 178 130 174 172 154 196 158 228 168 240 166V204H0Z', ['#3c5f73', '#7f9aa2']],
+    ['M0 202H240V300H0Z', ['#5f818d', '#1d3b50'], '<path fill="#f5ecd2" opacity=".75" d="M154 208h30v2.4h-30zM148 217h40v2.4h-40zM157 227h26v2.6h-26zM143 239h50v2.8h-50zM156 252h30v2.8h-30zM138 266h58v3h-58z"/>'],
+    ['M0 246C26 240 52 246 74 258S104 284 112 300H0Z', ['#10263a', '#0c1c2c']]],
+    '<circle cx="169" cy="78" r="30" fill="#f5ecd2" opacity=".13"/><circle cx="169" cy="78" r="15" fill="#f8f0da"/>'),
+  print('c', ['#5f8fae', '#a9c3c6', '#f0dcb6', '#f3bd86'], [
+    ['M0 170C14 166 24 152 40 150S62 160 76 154 104 118 124 120 150 146 164 146 190 132 206 134 230 146 240 144V210H0Z', ['#a88a94', '#eab894']],
+    ['M0 188C24 184 44 170 70 172S116 186 142 180 190 164 212 168 234 174 240 172V212H0Z', ['#7c6a7e', '#d09a88']],
+    ['M0 206H240V300H0Z', ['#f2c08e', '#7d8c9a'], '<path fill="#fff4d6" opacity=".9" d="M62 211h40v2.4H62zM54 220h56v2.6H54zM66 230h32v2.6H66zM48 242h68v2.8H48zM62 256h40v3H62zM50 271h62v3H50z"/>'],
+    ['M240 232C216 230 200 240 182 246S148 258 134 272 116 292 112 300H240Z', ['#4b4457', '#2e2c3c'], '<path fill="#2e2c3c" d="M196 243c-5-12-4-26 0-40 5 13 6 28 3 41zM210 241c-4-9-4-21 0-32 4 11 5 22 2 32z"/>']],
+    '<circle cx="82" cy="160" r="52" fill="#fff0cc" opacity=".28"/><circle cx="82" cy="160" r="24" fill="#fff6df"/>')
 ];
-const globe = () => svg('<defs><radialGradient id="sea" cx=".36" cy=".28" r=".85"><stop offset="0" class="s1"/><stop offset=".62" class="s2"/><stop offset="1" class="s3"/></radialGradient><clipPath id="disc"><circle r="100"/></clipPath><radialGradient id="lit" cx=".33" cy=".22" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle r="100" fill="url(#sea)" stroke="none"/><g clip-path="url(#disc)"><path class="net"/><path class="ground"/></g><circle r="100" fill="url(#lit)" stroke="none"/><circle r="99.5" class="rim"/><g class="pin"><circle r="26"/><circle r="13"/><circle r="6"/></g>', 'globe', '-104 -104 208 208');
+const globe = () => svg('<defs><radialGradient id="sea" cx=".36" cy=".28" r=".85"><stop offset="0" class="s1"/><stop offset=".62" class="s2"/><stop offset="1" class="s3"/></radialGradient><clipPath id="disc"><circle r="100"/></clipPath><radialGradient id="lit" cx=".33" cy=".22" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle r="100" fill="url(#sea)" stroke="none"/><g clip-path="url(#disc)"><path class="net"/><path class="ground" fill-rule="evenodd"/></g><circle r="100" fill="url(#lit)" stroke="none"/><circle r="99.5" class="rim"/><g class="pin"><circle r="26"/><circle r="13"/><circle r="6"/></g>', 'globe', '-104 -104 208 208');
 const turn = (g, lat, lon) => { const p = Globe.paths(lat, lon, 100); g.querySelector('.ground').setAttribute('d', p.ground); g.querySelector('.net').setAttribute('d', p.lines); };
 let air;
 
@@ -52,7 +69,8 @@ LOOKS.photo = {
       const s = q.shot, dl = el('dl', 'cells');
       for (const k of ['time', 'device']) if (q.all[k]) dl.append(cell(k));
       if (s) dl.append(el('div', 'cell wide shot', el('dt', '', q.label('shot')), el('dd', '', [s.mm && [s.mm, 'mm'], s.f && ['f/', s.f], s.t && [s.t, 's'], s.iso && ['ISO', s.iso]].filter(Boolean).map(p => el('span', '', p.map(x => typeof x === 'number' || /^\d/.test(x) ? el('b', '', String(x)) : el('small', '', x)))))));
-      for (const k of q.rest('place', 'time', 'device', 'shot')) dl.append(cell(k, k === 'serial' || k === 'software' || k === 'author' ? '' : 'wide'));
+      const small = k => ['serial', 'software', 'author'].includes(k);
+      for (const k of q.rest('place', 'time', 'device', 'shot').sort((a, b) => small(b) - small(a))) dl.append(cell(k, small(k) ? '' : 'wide'));
       side.append(dl, head);
     } else {
       const p = el('p', 'verdict', q.state === 'clean' && svg(ICON.check), q.state === 'clean' ? '已清除' : q.state === 'none' ? '没有隐藏信息' : q.why);
