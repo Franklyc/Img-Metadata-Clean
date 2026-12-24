@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-look="photo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>图片元数据彻底清除工具</title>
+<meta name="claude:search" content="Three looks for one tool that removes hidden information from photos in the browser. A switch at the top changes between a photo-led look, an instrument look and a book-page look. Add pictures, see the place, time and device they carry, clear them, save.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400..700&family=Noto+Serif+SC:wght@400..700&family=EB+Garamond:wght@400..700&family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="photo.css" data-for="photo">
+<link rel="stylesheet" href="meter.css" data-for="meter">
+<link rel="stylesheet" href="page.css" data-for="page">
+<link rel="stylesheet" href="preview.css">
+<script src="preview-first.js"></script>
+</head>
+<body>
+<nav id="preview" aria-label="预览">
+  <div id="looks"><button type="button" data-name="photo">相片</button><button type="button" data-name="meter">仪器</button><button type="button" data-name="page">书页</button></div>
+  <button type="button" id="sample">放示例照片</button>
+</nav>
+<header id="top">
+  <h1>图片元数据彻底清除工具</h1>
+  <button id="theme-toggle" class="icon" type="button" aria-label="切换深色模式"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path class="fill" d="M12 4a8 8 0 0 1 0 16z"/></svg></button>
+</header>
+<main id="main"></main>
+<footer id="bar" hidden>
+  <label id="zip"><input type="checkbox" id="zip-download-toggle"><span>打包为 ZIP</span></label>
+  <button id="add" type="button" aria-label="添加图片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="word">添加图片</span></button>
+  <button id="go" type="button"></button>
+</footer>
+<input type="file" id="file-input" multiple accept="image/png,image/jpeg,image/bmp,image/webp" hidden>
+<p id="status" role="status"></p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+<script src="preview.js" defer></script>
+<script src="metadata.js" defer></script>
+<script src="world.js" defer></script>
+<script src="app-base.js" defer></script>
+<script src="photo.js" defer></script>
+<script src="meter.js" defer></script>
+<script src="page.js" defer></script>
+<script src="app.js" defer></script>
+<script src="preview-switch.js" defer></script>
+</body>
+</html>

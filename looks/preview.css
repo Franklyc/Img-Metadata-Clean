@@ -1,0 +1,5 @@
+#preview{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px calc(6px);background:#101112;color:#fff;font:500 15px/1 -apple-system,"PingFang SC","Noto Sans SC",sans-serif}
+#preview button{min-height:40px;padding:0 13px;border-radius:9px;color:#fffc;white-space:nowrap}
+#preview [aria-pressed=true]{background:#fff;color:#101112}
+#looks{display:flex}
+.bare-page #preview{display:none}
