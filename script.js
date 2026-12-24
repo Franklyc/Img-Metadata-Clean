@@ -208,7 +208,7 @@ addEventListener('paste', e => { if (e.clipboardData.files.length) take([...e.cl
 
 /* ---------- light and dark ---------- */
 const root = document.documentElement;
-const theme = t => { root.dataset.theme = t; document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#10161b' : '#d3e3ea'; };
+const theme = t => { root.dataset.theme = t; document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#0b1522' : '#badbf4'; };
 let kept; try { kept = localStorage.getItem('theme'); } catch {}
 theme(kept || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
 $('theme-toggle').onclick = () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; theme(t); try { localStorage.setItem('theme', t); } catch {} };
