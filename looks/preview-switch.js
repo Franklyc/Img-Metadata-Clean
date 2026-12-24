@@ -10,7 +10,11 @@
     for (const n of names) { const b = await (await fetch('check/' + n)).blob(); d.items.add(new File([b], n, { type: /heic/i.test(n) ? '' : b.type, lastModified: 1 })); }
     i.files = d.files; i.dispatchEvent(new Event('change'));
   };
-  document.getElementById('sample').onclick = () => samples(['IMG_4127.JPG']);
+  document.getElementById('sample').onclick = () => {
+    const d = new DataTransfer(), i = document.getElementById('file-input');
+    d.items.add(new File([Uint8Array.from(atob(SAMPLE), c => c.charCodeAt(0))], 'IMG_4127.JPG', { type: 'image/jpeg', lastModified: 1 }));
+    i.files = d.files; i.dispatchEvent(new Event('change'));
+  };
   const q = new URLSearchParams(location.search).get('files');
   if (q) samples(q.split(','));
   if (q && /clear/.test(location.search)) setTimeout(() => document.getElementById('go').click(), 1800);

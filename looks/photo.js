@@ -4,18 +4,20 @@ const hues = img => {
   const c = document.createElement('canvas'), n = 28; c.width = c.height = n;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, n, n);
   const d = g.getImageData(0, 0, n, n).data, bins = Array.from({ length: 24 }, () => [0, 0, 0, 0]);
+  let light = 0;
   const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
   for (let i = 0; i < d.length; i += 4) {
     const r = lin(d[i]), gg = lin(d[i + 1]), b = lin(d[i + 2]);
     const l = Math.cbrt(.4122214708 * r + .5363325363 * gg + .0514459929 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * gg + .1073969566 * b), s = Math.cbrt(.0883024619 * r + .2817188376 * gg + .6299787005 * b);
     const L = .2104542553 * l + .793617785 * m - .0040720468 * s, A = 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, B = .0259040371 * l + .7827717662 * m - .808675766 * s, C = Math.hypot(A, B);
+    light += L * 4 / d.length;
     if (L < .2 || L > .97) continue;
     const bin = bins[Math.floor((Math.atan2(B, A) / Math.PI + 1) * 11.999)], w = C;
     bin[0] += w; bin[1] += A * w; bin[2] += B * w; bin[3] += C * w;
   }
   const best = bins.sort((a, b) => b[0] - a[0])[0];
-  if (!best[0]) return [250, 0];
-  return [(Math.atan2(best[2], best[1]) * 180 / Math.PI + 360) % 360, Math.min(.115, best[3] / best[0] * 1.25)];
+  if (!best[0]) return [250, 0, light];
+  return [(Math.atan2(best[2], best[1]) * 180 / Math.PI + 360) % 360, Math.min(.115, best[3] / best[0] * 1.25), light];
 };
 // Three small prints: each shape is lit from above and pales into haze at its foot
 const print = (id, sky, layers, extra = '') => {
@@ -58,7 +60,7 @@ LOOKS.photo = {
       const c = document.createElement('canvas'); c.width = 24; c.height = 32;
       c.getContext('2d').drawImage(item.photo, 0, 0, 24, 32); item.air = `url(${c.toDataURL()})`;
     }
-    s.setProperty('--h', item.hue[0].toFixed(1)); s.setProperty('--c', item.hue[1].toFixed(4)); air.style.backgroundImage = item.air;
+    s.setProperty('--h', item.hue[0].toFixed(1)); s.setProperty('--c', item.hue[1].toFixed(4)); s.setProperty('--l', item.hue[2].toFixed(2)); air.style.backgroundImage = item.air;
   },
   view(q) {
     const cell = (k, cls = '') => el('div', 'cell ' + cls, el('dt', '', q.label(k)), el('dd', cls.includes('wide') ? 'long' : '', q.all[k]));
