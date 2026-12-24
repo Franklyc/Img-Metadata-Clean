@@ -1,7 +1,7 @@
 /* 书页: the photo as a plate in a book, what it gives away as its caption. */
 {
 // A landscape in one ink, wiped pale at the foot of each ridge
-const wash = (n, o) => `<linearGradient id="w${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--wash)" stop-opacity="${o}"/><stop offset="1" stop-color="var(--wash)" stop-opacity="${o * .06}"/></linearGradient>`;
+const wash = (n, o) => `<linearGradient id="w${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--wash)" stop-opacity="${o}"/><stop offset="1" stop-color="var(--wash)" stop-opacity="0"/></linearGradient>`;
 const ridge = (n, d) => `<path d="${d}" fill="var(--leaf)"/><path d="${d}" fill="url(#w${n})"/>`;
 const relief = `<defs>${[.5, .2, .34, .54, .8, .95].map((o, n) => wash(n, o)).join('')}</defs>
 <rect width="220" height="118" fill="url(#w0)"/><circle cx="150" cy="92" r="15" class="sun"/>
@@ -33,7 +33,7 @@ LOOKS.page = {
       for (const k of q.rest('place', when ? 'time' : '', what ? 'device' : '')) line(q.label(k), a[k]);
       side.append(...[lead && el('div', 'open', q.at && map(), lead), dl].filter(Boolean));
       if (!lead) side.classList.add('bare');
-    } else side.append(el('div', 'over ' + q.state, el('p', 'verdict', q.state === 'clean' && svg(ICON.check), q.state === 'clean' ? '已清除' : q.state === 'none' ? '没有隐藏信息' : q.why), q.state === 'clean' && el('p', 'gone', q.gone)));
+    } else side.append(el('div', 'over ' + q.state, el('p', 'verdict', q.state === 'clean' && svg(ICON.check), q.state === 'clean' ? '已清除' : q.state === 'none' ? '没有隐藏信息' : q.why), q.state === 'clean' && el('p', 'gone', q.gone())));
     const f = q.frame(), mat = f && el('div', 'mat', f);
     if (mat) mat.style.setProperty('--mr', f.style.getPropertyValue('--r'));
     const foot = el('div', 'file', el('div', '', el('h2', '', q.name), el('p', '', q.line)), q.remove());

@@ -28,7 +28,7 @@ const ask = item => {
   return {
     item, all, state: item.state, why: item.why, at: item.info.at, shot: item.info.shot, city: item.info.at && Globe.near(item.info.at),
     label: k => LABEL[k][0], rest: (...used) => Object.keys(all).filter(k => !used.includes(k)),
-    gone: Object.keys(all).map(k => LABEL[k][1]).join('、'),
+    gone: () => Object.keys(all).map((k, i, a) => el('span', '', LABEL[k][1] + (i < a.length - 1 ? '、' : ''))),
     name: (item.out || item).name || item.file.name,
     line: item.state === 'error' ? size(item.file.size) : [item.out ? size(item.out.blob.size) : size(item.file.size), item.out ? (item.out.kept ? '画质不变' : '重新压缩') : `${w} × ${h}`].join('  ·  '),
     frame: extra => {

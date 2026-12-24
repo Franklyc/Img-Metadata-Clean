@@ -33,7 +33,7 @@ LOOKS.meter = {
     const num = (label, before, v, after) => el('div', 'num', el('dt', '', label), el('dd', '', before && el('small', '', before), el('b', '', q.state === 'ready' ? String(v) : '––'), after && el('small', '', after)));
     const dead = q.state !== 'ready', side = el('div', 'side'), s = q.shot, panel = el('div', 'panel');
     panel.append(el('div', 'file', el('div', '', el('h2', '', q.name), el('p', '', q.line)), q.remove()));
-    if (dead) panel.append(el('div', 'state ' + q.state, el('span', 'lamp', q.state === 'clean' && svg(ICON.check)), el('div', '', el('p', 'verdict', q.state === 'clean' ? '已清除' : q.state === 'none' ? '没有隐藏信息' : q.why), q.state === 'clean' && el('p', 'gone', q.gone))));
+    if (dead) panel.append(el('div', 'state ' + q.state, el('span', 'lamp', q.state === 'clean' && svg(ICON.check)), el('div', '', el('p', 'verdict', q.state === 'clean' ? '已清除' : q.state === 'none' ? '没有隐藏信息' : q.why), q.state === 'clean' && el('p', 'gone', q.gone()))));
     if (q.at && q.state !== 'error') panel.append(el('div', 'place', dial(), el('div', '', el('p', 'city', dead ? '' : q.city ? q.city + '附近' : '拍摄地点'), ...[Globe.dms(q.at[0], 'N', 'S'), Globe.dms(q.at[1], 'E', 'W')].map(([a, b]) => el('p', 'deg', el('small', '', a), el('b', '', dead ? '––' : b))))));
     if (s && q.state !== 'error') panel.append(el('dl', 'nums', s.t && num('快门', '', s.t, 's'), s.f && num('光圈', 'f/', s.f), s.iso && num('感光度', '', s.iso), s.mm && num('焦距', '', s.mm, 'mm')));
     const keys = q.rest('place', s ? 'shot' : '');

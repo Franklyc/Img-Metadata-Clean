@@ -1,10 +1,10 @@
 /* Everything is mixed from one hue and one strength, both read from the picture */
 @property --h{syntax:"<number>";inherits:true;initial-value:62}
 @property --c{syntax:"<number>";inherits:true;initial-value:.05}
-:root{color-scheme:light;--accent:oklch(43% calc(var(--c)*.95 + .012) var(--h));--on:#fff;--ground:oklch(96.2% calc(var(--c)*.16) var(--h));--ink:oklch(24% calc(var(--c)*.4) var(--h));--soft:oklch(44% calc(var(--c)*.42) var(--h));--line:oklch(30% calc(var(--c)*.5) var(--h)/.13);--sheet:oklch(99% calc(var(--c)*.05) var(--h)/.72);--veil:.62;--bad:oklch(50% .16 30);transition:--h .8s,--c .8s}
+:root{color-scheme:light;--accent:oklch(43% calc(var(--c)*.95 + .012) var(--h));--on:#fff;--ground:oklch(96.2% calc(var(--c)*.16) var(--h));--ink:oklch(24% calc(var(--c)*.4) var(--h));--soft:oklch(44% calc(var(--c)*.42) var(--h));--line:oklch(30% calc(var(--c)*.5) var(--h)/.13);--sheet:oklch(99% calc(var(--c)*.05) var(--h)/.72);--veil:.7;--bad:oklch(50% .16 30);transition:--h .8s,--c .8s}
 :root[data-theme=dark]{color-scheme:dark;--accent:oklch(86% calc(var(--c)*.62 + .01) var(--h));--on:oklch(20% calc(var(--c)*.5) var(--h));--ground:oklch(17.5% calc(var(--c)*.22) var(--h));--ink:oklch(95% calc(var(--c)*.12) var(--h));--soft:oklch(77% calc(var(--c)*.28) var(--h));--line:oklch(95% calc(var(--c)*.2) var(--h)/.14);--sheet:oklch(30% calc(var(--c)*.3) var(--h)/.55);--veil:.42;--bad:oklch(78% .12 30)}
 body{background:var(--ground);color:var(--ink);font:400 16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
-.air{position:fixed;inset:-12vmax;z-index:-1;background-size:100% 100%;filter:blur(46px) saturate(1.25);opacity:var(--veil);-webkit-mask:linear-gradient(#000 20%,#0006 62%,#0003);mask:linear-gradient(#000 20%,#0006 62%,#0003);pointer-events:none}
+.air{position:fixed;inset:-12vmax;z-index:-1;background-size:100% 100%;filter:blur(46px) saturate(1.25);opacity:var(--veil);-webkit-mask:linear-gradient(#000 24%,#0000 80%);mask:linear-gradient(#000 24%,#0000 80%);pointer-events:none}
 .empty .air{background:linear-gradient(168deg,oklch(88% .035 225),oklch(93% .022 120) 42%,oklch(93% .035 78) 68%,oklch(88% .05 58));filter:none;-webkit-mask:none;mask:none;opacity:1}
 [data-theme=dark] .empty .air,[data-theme=dark] body.empty .air{opacity:.16}
 h1{font-size:17px;font-weight:600;letter-spacing:.01em}
@@ -71,7 +71,8 @@ dd{font-size:17px;font-weight:500;line-height:1.42;overflow-wrap:anywhere;font-v
 .over.error .verdict{color:var(--bad);font-size:22px}
 .over.none .verdict{font-size:24px}
 .over+.file{justify-content:center;text-align:center;border:0;padding-top:0}
-.view.clean{--H:min(58svh,560px)}
+.view.clean{--H:min(58svh,560px);margin:auto 0}
+.gone span{white-space:nowrap}
 .fresh .over{animation:up .5s both}
 .fresh .verdict svg path{animation:draw .45s .2s both}
 @keyframes draw{from{stroke-dashoffset:1}}

@@ -40,7 +40,7 @@ const PRINTS = [
     ['M240 232C216 230 200 240 182 246S148 258 134 272 116 292 112 300H240Z', ['#4b4457', '#2e2c3c'], '<path fill="#2e2c3c" d="M196 243c-5-12-4-26 0-40 5 13 6 28 3 41zM210 241c-4-9-4-21 0-32 4 11 5 22 2 32z"/>']],
     '<circle cx="82" cy="160" r="52" fill="#fff0cc" opacity=".28"/><circle cx="82" cy="160" r="24" fill="#fff6df"/>')
 ];
-const globe = () => svg('<defs><radialGradient id="sea" cx=".36" cy=".28" r=".85"><stop offset="0" class="s1"/><stop offset=".62" class="s2"/><stop offset="1" class="s3"/></radialGradient><clipPath id="disc"><circle r="100"/></clipPath><radialGradient id="lit" cx=".33" cy=".22" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle r="100" fill="url(#sea)" stroke="none"/><g clip-path="url(#disc)"><path class="net"/><path class="ground" fill-rule="evenodd"/></g><circle r="100" fill="url(#lit)" stroke="none"/><circle r="99.5" class="rim"/><g class="pin"><circle r="26"/><circle r="13"/><circle r="6"/></g>', 'globe', '-104 -104 208 208');
+const globe = () => svg('<defs><radialGradient id="sea" cx=".36" cy=".28" r=".85"><stop offset="0" class="s1"/><stop offset=".62" class="s2"/><stop offset="1" class="s3"/></radialGradient><clipPath id="disc"><circle r="100"/></clipPath><radialGradient id="lit" cx=".33" cy=".22" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle r="100" fill="url(#sea)" stroke="none"/><g clip-path="url(#disc)"><path class="net"/><path class="ground" fill-rule="evenodd"/></g><circle r="100" fill="url(#lit)" stroke="none"/><circle r="99.5" class="rim"/><g class="pin"><circle r="26"/><circle r="13"/><circle r="6"/></g>', 'globe', '-100 -100 200 200');
 const turn = (g, lat, lon) => { const p = Globe.paths(lat, lon, 100); g.querySelector('.ground').setAttribute('d', p.ground); g.querySelector('.net').setAttribute('d', p.lines); };
 let air;
 
@@ -52,7 +52,7 @@ LOOKS.photo = {
     air ??= document.body.insertAdjacentElement('afterbegin', el('div', 'air'));
     air.hidden = false;
     const s = document.documentElement.style;
-    if (!item || item.dead) { s.setProperty('--h', 62); s.setProperty('--c', .055); air.style.backgroundImage = ''; return; }
+    if (!item || item.dead) { s.setProperty('--h', 243); s.setProperty('--c', .06); air.style.backgroundImage = ''; return; }
     if (!item.hue) {
       item.hue = hues(item.photo);
       const c = document.createElement('canvas'); c.width = 24; c.height = 32;
@@ -74,7 +74,7 @@ LOOKS.photo = {
       side.append(dl, head);
     } else {
       const p = el('p', 'verdict', q.state === 'clean' && svg(ICON.check), q.state === 'clean' ? '已清除' : q.state === 'none' ? '没有隐藏信息' : q.why);
-      side.append(el('div', 'over ' + q.state, p, q.state === 'clean' && el('p', 'gone', q.gone)), head);
+      side.append(el('div', 'over ' + q.state, p, q.state === 'clean' && el('p', 'gone', q.gone())), head);
     }
     return el('article', 'view ' + q.state + (q.at && q.state === 'ready' ? ' placed' : ''), el('div', 'plate', q.item.dead ? null : q.frame([el('span', 'light'), q.remove()])), side);
   },

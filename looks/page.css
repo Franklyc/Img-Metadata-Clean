@@ -60,6 +60,7 @@ dd{font:500 17px/1.45 var(--serif);text-align:right;overflow-wrap:anywhere;white
 .verdict{display:inline-flex;align-items:center;gap:12px;font:600 32px/1.3 var(--serif);letter-spacing:.08em}
 .verdict svg{width:34px;height:34px;color:var(--accent);stroke-width:1.7;stroke-dasharray:1}
 .over.none .verdict,.over.error .verdict{font-size:24px}.over.error .verdict{color:var(--bad)}
+.view.clean{margin:auto 0}.gone span{white-space:nowrap}
 .gone{margin:12px auto 0;color:var(--soft);font:400 17px/1.75 var(--serif);max-width:19em;text-wrap:balance}
 .fresh .over{animation:ink .7s both}.fresh .verdict path{animation:draw .5s .3s both}
 @keyframes draw{from{stroke-dashoffset:1}}
