@@ -21,6 +21,7 @@ const dial = () => svg(`<defs><clipPath id="disc"><circle r="78"/></clipPath></d
 const turn = (g, lat, lon) => { const p = Globe.paths(lat, lon, 78); g.querySelector('.ground').setAttribute('d', p.ground); g.querySelector('.net').setAttribute('d', p.lines); };
 
 LOOKS.meter = {
+  theme: 'dark',
   empty(choose, words) {
     const s = iris('big', '-100 -100 200 200'), b = button('lens', '', choose, svg(`<path class="ticks" d="${ticks(120, 99, 5, 2.6, 10)}"/>`, 'scale', '-100 -100 200 200'), el('span', 'barrel', el('span', 'well', el('span', 'glass'), s)), el('span', 'words', svg(ICON.plus), words));
     let r = 50; open(s, 12); run(900, t => open(s, 12 + 38 * t));

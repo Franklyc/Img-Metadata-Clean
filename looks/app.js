@@ -191,7 +191,8 @@ addEventListener('paste', e => { if (e.clipboardData.files.length) take([...e.cl
 /* ---------- light and dark ---------- */
 const root = document.documentElement, dark = matchMedia('(prefers-color-scheme:dark)');
 const theme = t => { root.dataset.theme = t; };
-try { theme(localStorage.getItem('theme') || (dark.matches ? 'dark' : 'light')); } catch { theme(dark.matches ? 'dark' : 'light'); }
+const settle = () => { let t; try { t = localStorage.getItem('theme'); } catch {} theme(t || look.theme || (dark.matches ? 'dark' : 'light')); };
+settle();
 $('theme-toggle').onclick = () => {
   const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
   theme(next);
@@ -199,6 +200,6 @@ $('theme-toggle').onclick = () => {
 };
 wide.addEventListener('change', draw);
 // Only while choosing between the three
-window.setLook = name => { if (busy) return; look.quit?.(); root.dataset.look = name; look = LOOKS[name]; items.forEach(i => i.seen = false); draw(); };
+window.setLook = name => { if (busy) return; look.quit?.(); root.dataset.look = name; look = LOOKS[name]; items.forEach(i => i.seen = false); settle(); draw(); };
 draw();
 })();

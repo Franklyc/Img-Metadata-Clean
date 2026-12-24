@@ -7,6 +7,6 @@ window.wear = name => { for (const l of document.querySelectorAll('link[data-for
   if (!['photo', 'meter', 'page'].includes(name)) name = 'photo';
   document.documentElement.dataset.look = name;
   if (q.has('bare')) document.documentElement.classList.add('bare-page');
-  if (q.get('theme')) try { localStorage.setItem('theme', q.get('theme')); } catch {}
+  if (q.has('theme')) try { q.get('theme') ? localStorage.setItem('theme', q.get('theme')) : localStorage.removeItem('theme'); } catch {}
   wear(name);
 }
