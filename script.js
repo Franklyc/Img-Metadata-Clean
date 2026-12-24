@@ -3,7 +3,6 @@ const $ = id => document.getElementById(id);
 const main = $('main'), go = $('go'), wide = matchMedia('(min-width:800px)'), touch = matchMedia('(pointer:coarse)').matches;
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const CROSS = icon('M7 7l10 10M17 7L7 17'), CHECK = icon('M5 12.5l4.5 4.5L19 7.5');
-const PICTURE = icon('M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4.5 17l4.7-4.7a1.5 1.5 0 0 1 2.1 0l7.2 7.2M13.5 14.5l1.7-1.7a1.5 1.5 0 0 1 2.1 0l2.7 2.7M15.5 8.5h.01');
 
 // Full label, and the short word for the list
 const LABEL = {
@@ -22,23 +21,24 @@ const inState = s => items.filter(i => i.state === s);
 
 /* ---------- drawing ---------- */
 function facts(item) {
-  const box = el('dl', 'tell' + (item.state === 'clean' ? ' clean' : '') + (item.fresh ? ' fresh' : ''));
+  const box = el('dl', 'tell');
   for (const key in LABEL) {
     const said = item.info.facts.filter(f => f[0] === key).map(f => f[1]);
     if (!said.length) continue;
     const text = [...new Set(said)].join(key === 'other' ? '，' : '\n');
-    box.append(el('div', '', el('dt', '', LABEL[key][0]), el('dd', '', item.state === 'clean' ? '已清除' : text.length > 600 ? text.slice(0, 600) + '…' : text)));
+    box.append(el('div', '', el('dt', '', LABEL[key][0]), el('dd', '', text.length > 600 ? text.slice(0, 600) + '…' : text)));
   }
   return box;
 }
+const held = item => Object.keys(LABEL).filter(k => item.info.facts.some(f => f[0] === k)).map(k => LABEL[k][1]);
 function verdict(item) {
   const p = el('p');
   if (item.state === 'clean') { p.className = 'done'; p.innerHTML = CHECK; p.append('已清除'); }
   else if (item.state === 'none') p.textContent = '没有隐藏信息';
   else if (item.state === 'error') { p.className = 'bad'; p.textContent = item.why; }
   else {
-    const has = Object.keys(LABEL).filter(k => item.info.facts.some(f => f[0] === k)).map(k => LABEL[k][1]);
-    p.textContent = has.slice(0, 4).join('、') + (has.length > 4 ? ` 等 ${has.length} 项` : '');
+    const has = held(item);
+    p.textContent = has.slice(0, 3).join('、') + (has.length > 3 ? `等 ${has.length} 项` : '') || '其他数据';
   }
   return p;
 }
@@ -47,15 +47,19 @@ function detail(item, alone) {
   const box = el('div', 'facts'), about = el('div', '', el('h2', '', item.out ? item.out.name : item.file.name));
   const line = el('p');
   line.textContent = [
-    item.out ? `${size(item.file.size)} → ${size(item.out.blob.size)}` : size(item.file.size),
+    [...new Set([size(item.file.size), size((item.out ? item.out.blob : item.file).size)])].join(' → '),
     item.out ? (item.out.kept ? '画质不变' : '重新压缩') : item.photo.naturalWidth && `${item.photo.naturalWidth} × ${item.photo.naturalHeight}`
   ].filter(Boolean).join('  ·  ');
   about.append(line);
   const name = el('div', 'name', about);
   if (alone) name.append(remover(item));
   box.append(name);
-  if (item.state !== 'ready') { const v = verdict(item); v.classList.add('say'); box.append(v); if (item.fresh) box.classList.add('fresh'); }
-  if (item.state === 'ready' || item.state === 'clean') box.append(facts(item));
+  if (item.state === 'ready') box.append(facts(item));
+  else {
+    const say = el('div', 'say' + (item.fresh ? ' fresh' : ''), verdict(item));
+    if (item.state === 'clean') say.append(el('p', 'gone', held(item).join('、')));
+    box.append(say);
+  }
   return el('article', 'detail', ...(item.dead ? [] : [el('div', 'photo', item.photo)]), box);
 }
 function row(item) {
@@ -63,13 +67,13 @@ function row(item) {
   open.setAttribute('aria-expanded', picked === item);
   open.append(item.dead ? el('i') : item.thumb, el('span', '', el('b', '', item.file.name), verdict(item)));
   const li = el('li', picked === item ? 'on' : '', el('div', 'row', open, remover(item)));
-  if (!wide.matches && picked === item && (item.state === 'ready' || item.state === 'clean')) li.append(facts(item));
+  if (!wide.matches && picked === item && item.state === 'ready') li.append(facts(item));
   return li;
 }
 function draw() {
   const ready = inState('ready'), clean = inState('clean');
   if (!items.length) {
-    const tray = button('tray', '', PICTURE, choose);
+    const tray = button('tray', '', '', choose);
     tray.append(el('span', 'button main', touch ? '选择图片' : '选择或拖入图片'));
     main.replaceChildren(tray);
   } else if (items.length === 1) main.replaceChildren(detail(items[0], true));
@@ -90,7 +94,7 @@ function draw() {
   $('add').disabled = !!busy;
   go.disabled = !!busy || !(ready.length || clean.length);
   go.textContent = busy ? `正在清除 ${busy} / ${busy + ready.length - 1}`
-    : ready.length ? (items.length === 1 ? '清除信息' : `清除 ${ready.length} 张`)
+    : ready.length ? (items.length === 1 ? '清除信息' : `清除 ${ready.length} 张的信息`)
     : clean.length ? (clean.length === 1 ? '保存图片' : `保存 ${clean.length} 张`)
     : '没有可清除的信息';
 }
