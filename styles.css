@@ -65,12 +65,13 @@ dd{white-space:pre-line;overflow-wrap:anywhere;font-variant-numeric:tabular-nums
 #zip{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;white-space:nowrap}
 #zip input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
 
-@media(hover:hover){.icon:hover,.open:hover{background:var(--press)}.button:hover:not(:disabled){filter:brightness(.96)}.head button:hover{color:var(--ink)}}
+@media(hover:hover){.icon:hover,.row:hover{background:var(--press)}.button:hover:not(:disabled){filter:brightness(.96)}.head button:hover{color:var(--ink)}}
 @media(max-width:480px){#bar.save{flex-wrap:wrap}#bar.save #zip{width:100%;min-height:32px}}
 @media(min-width:800px){
   #main{flex:none;padding:12px var(--side) 8px}
   .tray{flex:none;height:448px}
   #bar{border:0}
+  #main:has(.split){flex:1}
   #main:has(.split)+#bar{border-top:1px solid var(--line)}
   .detail{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch}
   .photo{padding:16px;min-height:446px}
@@ -80,7 +81,7 @@ dd{white-space:pre-line;overflow-wrap:anywhere;font-variant-numeric:tabular-nums
   .split .detail{display:block}
   .split .photo{min-height:0}
   .split .photo img{max-height:26svh}
-  .on .open{background:var(--press)}
+  .on .row{background:var(--press)}
   #zip{margin-right:6px}
   #bar{justify-content:flex-end}
   #go{flex:none;min-width:200px}
