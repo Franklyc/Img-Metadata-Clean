@@ -14,7 +14,7 @@ const map = () => svg('<defs><pattern id="sea" width="4" height="3.2" patternUni
 const turn = (g, lat, lon) => { const p = Globe.paths(lat, lon, 190); g.querySelector('.ground').setAttribute('d', p.ground); g.querySelector('.net').setAttribute('d', p.lines); };
 const chars = s => [...s].map(c => el('span', 'ch', c));
 // Latin words stay whole when the line breaks
-const ink = (s, keep) => keep && s.includes(keep) ? s.split(keep).flatMap((part, i) => [...(i ? [el('span', 'word', chars(keep))] : []), ...ink(part)]) : s.split(/([A-Za-z0-9.:\-]+)/).filter(Boolean).map(w => /^[A-Za-z0-9]/.test(w) ? el('span', 'word', chars(w)) : chars(w)).flat();
+const ink = (s, keep) => keep && s.includes(keep) ? s.split(keep).flatMap((part, i) => [...(i ? [el('span', 'word', chars(keep))] : []), ...ink(part)]) : s.split(/(拍摄|[A-Za-z0-9.:\-]+)/).filter(Boolean).map(w => /^[A-Za-z0-9拍]/.test(w) ? el('span', 'word', chars(w)) : chars(w)).flat();
 
 LOOKS.page = {
   empty(choose, words) {
