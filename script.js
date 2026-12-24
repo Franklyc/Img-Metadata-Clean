@@ -172,7 +172,7 @@ async function save() {
   let out = inState('clean').map(i => i.out);
   if (out.length > 1 && $('zip-download-toggle').checked && window.JSZip) {
     const zip = new JSZip();
-    out.forEach((o, n) => zip.file(out.findIndex(x => x.name === o.name) === n ? o.name : `${n + 1}_${o.name}`, o.blob));
+    out.forEach((o, n) => zip.file(out.findIndex(x => x.name === o.name) === n ? o.name : `${n + 1}_${o.name}`, o.blob.arrayBuffer()));
     out = [{ name: 'cleaned_images.zip', blob: await zip.generateAsync({ type: 'blob' }) }];
   } else if (touch && navigator.canShare) {
     // On a phone the share sheet is the way into the photo library
