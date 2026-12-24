@@ -35,7 +35,7 @@ const Metadata = (() => {
     if (Object.keys(main).some(k => k !== '274')) out.found.add('EXIF');
     const deg = a => Array.isArray(a) ? a[0] + a[1] / 60 + a[2] / 3600 : NaN;
     const lat = deg(gps[2]), lon = deg(gps[4]);
-    if (isFinite(lat) && isFinite(lon) && (lat || lon)) out.facts.push(['place', `${gps[1] === 'S' ? '南纬' : '北纬'} ${lat.toFixed(5)}°，${gps[3] === 'W' ? '西经' : '东经'} ${lon.toFixed(5)}°`]);
+    if (isFinite(lat) && isFinite(lon) && (lat || lon)) out.at = [gps[1] === 'S' ? -lat : lat, gps[3] === 'W' ? -lon : lon], out.facts.push(['place', `${gps[1] === 'S' ? '南纬' : '北纬'} ${lat.toFixed(5)}°，${gps[3] === 'W' ? '西经' : '东经'} ${lon.toFixed(5)}°`]);
     const add = (key, s) => { if (s && typeof s === 'string') out.facts.push([key, s]); };
     add('time', day(sub[0x9003] || main[0x132]));
     const make = main[0x10f] || '', model = main[0x110] || '';
@@ -46,6 +46,7 @@ const Metadata = (() => {
       num(0x920a) && `${+num(0x920a).toFixed(1)}mm`, num(0x829d) && `f/${+num(0x829d).toFixed(1)}`,
       t && (t < 1 ? `1/${Math.round(1 / t)}s` : `${+t.toFixed(1)}s`), num(0x8827) && `ISO ${num(0x8827)}`
     ].filter(Boolean).join('  ');
+    if (shot) out.shot = { f: +num(0x829d).toFixed(1), t: t && (t < 1 ? `1/${Math.round(1 / t)}` : `${+t.toFixed(1)}`), iso: num(0x8827), mm: +num(0x920a).toFixed(1) };
     add('shot', shot);
     add('serial', sub[0xa431]); add('software', make === 'Apple' && /^\d/.test(main[0x131]) ? 'iOS ' + main[0x131] : main[0x131]); add('author', main[0x13b]); add('rights', main[0x8298]); add('note', main[0x10e]);
   }
