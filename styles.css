@@ -60,7 +60,7 @@ dd{white-space:pre-line;overflow-wrap:anywhere;font-variant-numeric:tabular-nums
 .open img,.open i{flex:none;width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--press)}
 .open>svg{flex:none;width:20px;height:20px;color:var(--soft)}
 .on .open>svg{transform:rotate(180deg)}
-.list .tell{padding-left:80px}
+.list .tell{padding-bottom:4px}
 
 #bar{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px var(--side) calc(12px + env(safe-area-inset-bottom,0px));background:var(--ground);border-top:1px solid var(--line)}
 #go{flex:1}
