@@ -129,6 +129,20 @@ const Metadata = (() => {
     });
     return new Blob(parts, { type: 'image/jpeg' });
   }
-  return { read, stripJpeg };
+  // Lossless as well: a PNG without its text, EXIF and time chunks.
+  async function stripPng(file) {
+    const b = new Uint8Array(await file.arrayBuffer());
+    if (latin(b, 1, 4) !== 'PNG') throw new Error('not a PNG');
+    const v = new DataView(b.buffer), parts = [b.subarray(0, 8)];
+    for (let p = 8; p + 12 <= b.length;) {
+      const type = latin(b, p + 4, p + 8), end = p + 12 + v.getUint32(p);
+      if (end > b.length) throw new Error('bad PNG');
+      if (!['tEXt', 'iTXt', 'zTXt', 'eXIf', 'tIME'].includes(type)) parts.push(b.subarray(p, end));
+      if (type === 'IEND') break;
+      p = end;
+    }
+    return new Blob(parts, { type: 'image/png' });
+  }
+  return { read, stripJpeg, stripPng };
 })();
 if (typeof module !== 'undefined') module.exports = Metadata;

@@ -24,7 +24,7 @@ $('theme-toggle').onclick = () => light(!root.classList.contains('lit'), true);
 /* ---------- prints ---------- */
 function print(shot, lines) {
   const fig = document.createElement('figure');
-  fig.className = 'print' + (lines.length ? '' : ' none');
+  fig.className = 'print' + (lines.length ? lines[0].length > 34 ? ' long' : '' : ' none');
   const box = document.createElement('div');
   box.className = 'shot'; box.append(shot);
   const wash = document.createElement('div'); wash.className = 'wash';
@@ -103,6 +103,9 @@ async function processImage(item) {
   // A turned JPEG relies on its EXIF to stand upright, so it is redrawn instead of cut.
   if (type === 'image/jpeg' && item.info.orientation === 1) {
     try { made = { blob: await Metadata.stripJpeg(item.file), method: '无损' }; } catch { /* fall through */ }
+  }
+  if (type === 'image/png') {
+    try { made = { blob: await Metadata.stripPng(item.file), method: '无损' }; } catch { /* fall through */ }
   }
   made ??= await viaCanvas(item, type);
   const left = await Metadata.read(made.blob);

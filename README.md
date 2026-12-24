@@ -40,7 +40,7 @@
 ## 技术实现
 *   **前端框架**：纯HTML/CSS/JavaScript
 *   **核心库**：
-    - `piexifjs` - JPEG无损元数据处理
+    - `metadata.js` - 读取元数据，并无损切除 JPEG 和 PNG 里的元数据
     - `JSZip` - 文件打包
     - `FileSaver.js` - 文件下载
 *   **兼容性**：所有现代浏览器(Chrome/Firefox/Edge/Safari)
